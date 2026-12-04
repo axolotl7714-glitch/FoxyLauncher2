@@ -318,4 +318,14 @@ object AccountsManager {
     fun isAuthServerExists(baseUrl: String): Boolean {
         return baseUrl.isNotEmpty() && _authServers.any { it.baseUrl == baseUrl }
     }
+/**
+     * Alias für MinecraftLoginScreen.kt
+     */
+    fun addAccount(account: Account) {
+        saveAccount(account)
+    }
+
+    suspend fun suspendAddAccount(account: Account) {
+        suspendSaveAccount(account)
+    }
 }
