@@ -233,32 +233,64 @@ private fun JsonElement?.text() = this?.jsonPrimitive?.content.orEmpty()
 private suspend fun <T> withRetry(maxRetries: Int = 3, initialDelay: Long = 1000, maxDelay: Long = 10_000, block: suspend () -> T): T =
     withNetworkRetry("MicrosoftAuthenticator", maxRetries, initialDelay, maxDelay, block)
 
-
 // --- Wiederhergestellt für AccountUtils.kt ---
 @kotlinx.serialization.Serializable
 data class DeviceCodeResponse(
     @kotlinx.serialization.SerialName("user_code") val userCode: String = "",
     @kotlinx.serialization.SerialName("device_code") val deviceCode: String = "",
     @kotlinx.serialization.SerialName("verification_uri") val verificationUri: String = "",
+    @kotlinx.serialization.SerialName("verification_url") val verificationUrl: String = "",
     @kotlinx.serialization.SerialName("expires_in") val expiresIn: Int = 900,
     @kotlinx.serialization.SerialName("interval") val interval: Int = 5,
     @kotlinx.serialization.SerialName("message") val message: String = ""
 )
 
-suspend fun fetchDeviceCodeResponse(): DeviceCodeResponse {
+@kotlinx.serialization.Serializable
+data class TokenResponse(
+    @kotlinx.serialization.SerialName("access_token") val accessToken: String = "",
+    @kotlinx.serialization.SerialName("refresh_token") val refreshToken: String = "",
+    @kotlinx.serialization.SerialName("expires_in") val expiresIn: Int = 0
+)
+
+suspend fun fetchDeviceCodeResponse(context: CoroutineContext): DeviceCodeResponse {
     return withRetry {
-        submitForm<DeviceCodeResponse>(
+        val res = submitForm<DeviceCodeResponse>(
             url = "$MICROSOFT_AUTH_URL$TENANT/oauth2/v2.0/devicecode",
             parameters = Parameters.build {
                 append("client_id", FOXY_CLIENT_ID)
                 append("scope", FOXY_SCOPE)
             },
-            context = kotlin.coroutines.EmptyCoroutineContext
+            context = context
         )
+        if (res.verificationUrl.isEmpty()) res.copy(verificationUrl = res.verificationUri) else res
     }
-}    
+}
 
-// --- Alias für MinecraftLoginScreen.kt ---
-fun buildFoxyMicrosoftAuthUrl(): String {
-    return "$MICROSOFT_AUTH_URL$TENANT/oauth2/v2.0/authorize?client_id=$FOXY_CLIENT_ID&response_type=code&redirect_uri=$FOXY_REDIRECT_URI&scope=$FOXY_SCOPE&response_mode=query"
+suspend fun getTokenResponse(
+    deviceCode: DeviceCodeResponse,
+    context: CoroutineContext,
+    shouldContinue: (Long) -> Boolean
+): TokenResponse {
+    val start = System.currentTimeMillis()
+    while (true) {
+        kotlinx.coroutines.delay((deviceCode.interval * 1000L).coerceAtLeast(1000L))
+        val elapsed = (System.currentTimeMillis() - start) / 1000
+        if (!shouldContinue(elapsed)) throw CancellationException("Login cancelled by user")
+        if (elapsed > deviceCode.expiresIn) throw CancellationException("Device code expired")
+        try {
+            return submitForm<TokenResponse>(
+                url = "$MICROSOFT_AUTH_URL$TENANT/oauth2/v2.0/token",
+                parameters = Parameters.build {
+                    append("client_id", FOXY_CLIENT_ID)
+                    append("grant_type", "urn:ietf:params:oauth:grant-type:device_code")
+                    append("device_code", deviceCode.deviceCode)
+                },
+                context = context
+            )
+        } catch (e: Exception) {
+            val msg = e.message ?: ""
+            if (msg.contains("authorization_pending") || msg.contains("400")) continue
+            throw e
+        }
+    }
 }
