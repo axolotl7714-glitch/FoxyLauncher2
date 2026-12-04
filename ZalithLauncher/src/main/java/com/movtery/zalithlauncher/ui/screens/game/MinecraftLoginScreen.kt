@@ -1,4 +1,4 @@
-package com.movtery.zalithlauncher.ui.screens.account
+package com.movtery.zalithlauncher.ui.screens.game
 
 import android.annotation.SuppressLint
 import android.net.Uri
