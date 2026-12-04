@@ -257,3 +257,8 @@ suspend fun fetchDeviceCodeResponse(): DeviceCodeResponse {
         )
     }
 }    
+
+// --- Alias für MinecraftLoginScreen.kt ---
+fun buildFoxyMicrosoftAuthUrl(): String {
+    return "$MICROSOFT_AUTH_URL$TENANT/oauth2/v2.0/authorize?client_id=$FOXY_CLIENT_ID&response_type=code&redirect_uri=$FOXY_REDIRECT_URI&scope=$FOXY_SCOPE&response_mode=query"
+}
