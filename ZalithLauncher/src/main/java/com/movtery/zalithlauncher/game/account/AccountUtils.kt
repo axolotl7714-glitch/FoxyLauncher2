@@ -23,7 +23,6 @@ import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.movtery.zalithlauncher.R
-import com.movtery.zalithlauncher.context.COPY_LABEL_DEVICE_CODE
 import com.movtery.zalithlauncher.coroutine.Task
 import com.movtery.zalithlauncher.coroutine.TaskSystem
 import com.movtery.zalithlauncher.game.account.auth_server.AuthServerHelper
@@ -39,7 +38,6 @@ import com.movtery.zalithlauncher.path.URL_USER_AGENT
 import com.movtery.zalithlauncher.ui.AndroidStringText
 import com.movtery.zalithlauncher.ui.androidText
 import com.movtery.zalithlauncher.ui.screens.content.elements.MicrosoftLoginOperation
-import com.movtery.zalithlauncher.utils.copyText
 import com.movtery.zalithlauncher.utils.logging.Logger
 import com.movtery.zalithlauncher.viewmodel.ErrorViewModel
 import kotlinx.coroutines.CancellationException
@@ -52,14 +50,17 @@ import okhttp3.Response
 import org.json.JSONObject
 import java.util.*
 
-private const val TAG = "AccountUtils"
-
-// --- NEU: Hier landet der Code aus dem Browser / WebView ---
+// Wird von WebViewScreen gesetzt, sobald Microsoft zurückleitet
 object MicrosoftAuthCodeHolder {
-    @Volatile var code: String? = null
-    @Volatile var error: String? = null
-    fun reset() { code = null; error = null }
+    @Volatile var authCode: String? = null
+    @Volatile var authError: String? = null
+    fun clear() {
+        authCode = null
+        authError = null
+    }
 }
+
+private const val TAG = "AccountUtils"
 
 fun Account.isAuthServerAccount(): Boolean {
     return !isLocalAccount() && !Objects.isNull(otherBaseUrl) && otherBaseUrl != "0"
@@ -109,64 +110,61 @@ fun microsoftLogin(
         id = MICROSOFT_LOGGING_TASK,
         dispatcher = Dispatchers.IO,
         task = { task ->
-            Logger.info(TAG, "Starting Microsoft account login (Browser / Auth-Code Flow)")
-            MicrosoftAuthCodeHolder.reset()
+            Logger.info(TAG, "Starting Microsoft account login (browser auth-code flow)")
             task.updateProgress(-1f)
             task.updateMessage(androidText(R.string.account_microsoft_fetch_device_code))
 
-            // 1. Browser-Login-URL bauen (statt Device-Code!)
+            // 1. Alten Code leeren + Auth-URL bauen
+            MicrosoftAuthCodeHolder.clear()
             val authUrl = buildFoxyMicrosoftAuthUrl()
             Logger.debug(TAG, "Auth URL: $authUrl")
 
+            // 2. IMMER internen WebView benutzen, sonst kann der Code nicht abgefangen werden
             withContext(Dispatchers.Main) {
-                if (useSystemBrowser) {
-                    toSystemBrowser(authUrl)
-                } else {
-                    toWeb(authUrl)
-                }
+                toWeb(authUrl)
             }
 
-            // 2. Auf den Code warten (max. 10 Minuten)
-            // Der Code wird von der WebView / vom Deep-Link in MicrosoftAuthCodeHolder.code gesetzt
+            // 3. Auf Code aus WebView warten (max. 10 Minuten)
             task.updateProgress(-1f)
             task.updateMessage(androidText(R.string.account_microsoft_get_token, ""))
+            var waited = 0
             var code: String? = null
-            val start = System.currentTimeMillis()
-            while (System.currentTimeMillis() - start < 10 * 60 * 1000) {
-                code = MicrosoftAuthCodeHolder.code
-                if (code != null) break
-                if (MicrosoftAuthCodeHolder.error != null) {
-                    throw CancellationException("Microsoft login error: ${MicrosoftAuthCodeHolder.error}")
-                }
-                // Wenn User die WebView verlassen hat -> abbrechen
-                if (!useSystemBrowser && !checkIfInWebScreen()) {
-                    Logger.debug(TAG, "User left the web page during Microsoft login")
-                    showToast(androidText(R.string.account_microsoft_exit_by_user), Toast.LENGTH_LONG)
-                    throw CancellationException("User left web page")
+            var error: String? = null
+            while (waited < 600_000) {
+                code = MicrosoftAuthCodeHolder.authCode
+                error = MicrosoftAuthCodeHolder.authError
+                if (code != null || error != null) break
+                // User hat WebView verlassen -> abbrechen
+                if (!checkIfInWebScreen()) {
+                    Logger.debug(TAG, "User left the web page during login")
+                    showToast(
+                        androidText(R.string.account_microsoft_exit_by_user),
+                        Toast.LENGTH_LONG
+                    )
+                    throw CancellationException("User left login page")
                 }
                 delay(500)
+                waited += 500
             }
-            val authCode = code ?: throw CancellationException("Microsoft login timed out - no code received")
+            if (error != null) throw AccountLoginException(
+                LoginError.Api(LoginStage.MICROSOFT_AUTH, 400, "Microsoft login failed: $error")
+            )
+            val authCode = code ?: throw AccountLoginException(
+                LoginError.Api(LoginStage.MICROSOFT_AUTH, 408, "Login timeout - no code received")
+            )
+            Logger.info(TAG, "Auth code received, exchanging for token")
 
-            if (!useSystemBrowser) {
-                backToMain()
-            }
+            // 4. Code gegen Token tauschen
+            val tokenResponse = exchangeAuthorizationCode(authCode, coroutineContext)
 
-            // 3. Code gegen Token tauschen + Xbox + Minecraft (wie bisher)
-            task.updateProgress(0.1f)
-            val account = exchangeAuthorizationCode(
-                code = authCode,
-                context = coroutineContext
-            ) { asyncStatus ->
-                when (asyncStatus) {
-                    AsyncStatus.GETTING_ACCESS_TOKEN -> { task.updateProgress(0.25f); task.updateMessage(androidText(R.string.account_microsoft_getting_access_token)) }
-                    AsyncStatus.GETTING_XBL_TOKEN -> { task.updateProgress(0.4f); task.updateMessage(androidText(R.string.account_microsoft_getting_xbl_token)) }
-                    AsyncStatus.GETTING_XSTS_TOKEN -> { task.updateProgress(0.55f); task.updateMessage(androidText(R.string.account_microsoft_getting_xsts_token)) }
-                    AsyncStatus.AUTHENTICATE_MINECRAFT -> { task.updateProgress(0.7f); task.updateMessage(androidText(R.string.account_microsoft_authenticate_minecraft)) }
-                    AsyncStatus.VERIFY_GAME_OWNERSHIP -> { task.updateProgress(0.85f); task.updateMessage(androidText(R.string.account_microsoft_verify_game_ownership)) }
-                    AsyncStatus.GETTING_PLAYER_PROFILE -> { task.updateProgress(1f); task.updateMessage(androidText(R.string.account_microsoft_getting_player_profile)) }
-                }
-            }
+            backToMain()
+            val account = microsoftAuth(
+                AuthType.Access,
+                tokenResponse.refreshToken,
+                tokenResponse.accessToken,
+                updateProgress = task::updateProgress,
+                updateMessage = task::updateMessage,
+            )
             task.updateMessage(androidText(R.string.account_logging_in_saving))
             account.downloadYggdrasil()
             AccountsManager.saveAccount(account)
@@ -189,7 +187,6 @@ fun microsoftLogin(
             updateOperation(MicrosoftLoginOperation.None)
         }
     )
-
     TaskSystem.submitTask(task)
 }
 
@@ -237,7 +234,6 @@ fun microsoftRefresh(
     onFinally: () -> Unit = {}
 ): Task? {
     if (TaskSystem.containsTask(account.profileId)) return null
-
     return Task.runTask(
         id = account.profileId,
         dispatcher = Dispatchers.IO,
@@ -279,7 +275,6 @@ fun otherLogin(
     onFinally: () -> Unit = {}
 ): Task? {
     if (TaskSystem.containsTask(account.uniqueUUID)) return null
-
     return AuthServerHelper(
         baseUrl = account.otherBaseUrl!!,
         serverName = account.accountType!!,
@@ -377,7 +372,6 @@ fun addOtherServer(
             Logger.error(TAG, "Failed to add auth server", e)
         }
     )
-
     TaskSystem.submitTask(task)
 }
 
@@ -397,17 +391,13 @@ fun tryGetFullServerUrl(baseUrl: String): String {
         if (!endsWith("/")) return "$this/"
         return this
     }
-
     val initialUrl = addHttpsIfMissing(baseUrl)
-
     fun probe(url: String): Response =
         DOWNLOAD_OKHTTP_CLIENT.newCall(
             Request.Builder().url(url).header("User-Agent", URL_USER_AGENT).build()
         ).execute()
-
     return runCatching {
         var finalUrl = initialUrl
-
         probe(finalUrl).use { response ->
             response.header("x-authlib-injector-api-location")?.let { ali ->
                 val resolved = response.request.url.resolve(ali)?.toString()?.addSlashIfMissing()
@@ -416,7 +406,6 @@ fun tryGetFullServerUrl(baseUrl: String): String {
                 }
             }
         }
-
         finalUrl.addSlashIfMissing()
     }.getOrElse { e ->
         Logger.error(TAG, "Failed to get full server url", e)
