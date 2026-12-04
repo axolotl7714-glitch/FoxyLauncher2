@@ -258,7 +258,7 @@ suspend fun fetchDeviceCodeResponse(context: CoroutineContext): DeviceCodeRespon
             url = "$MICROSOFT_AUTH_URL$TENANT/oauth2/v2.0/devicecode",
             parameters = Parameters.build {
                 append("client_id", FOXY_CLIENT_ID)
-                append("scope", FOXY_SCOPE)
+                append("scope", "XboxLive.signin offline_access")
             },
             context = context
         )
