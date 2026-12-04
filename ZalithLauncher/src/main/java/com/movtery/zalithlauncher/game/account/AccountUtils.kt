@@ -31,8 +31,8 @@ import com.movtery.zalithlauncher.game.account.auth_server.data.AuthServer
 import com.movtery.zalithlauncher.game.account.auth_server.getAuthServeInfo
 import com.movtery.zalithlauncher.game.account.microsoft.AsyncStatus
 import com.movtery.zalithlauncher.game.account.microsoft.AuthType
-import com.movtery.zalithlauncher.game.account.microsoft.fetchDeviceCodeResponse
-import com.movtery.zalithlauncher.game.account.microsoft.getTokenResponse
+import com.movtery.zalithlauncher.game.account.microsoft.buildFoxyMicrosoftAuthUrl
+import com.movtery.zalithlauncher.game.account.microsoft.exchangeAuthorizationCode
 import com.movtery.zalithlauncher.game.account.microsoft.microsoftAuthAsync
 import com.movtery.zalithlauncher.path.DOWNLOAD_OKHTTP_CLIENT
 import com.movtery.zalithlauncher.path.URL_USER_AGENT
@@ -44,6 +44,7 @@ import com.movtery.zalithlauncher.utils.logging.Logger
 import com.movtery.zalithlauncher.viewmodel.ErrorViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import okhttp3.Request
@@ -52,6 +53,13 @@ import org.json.JSONObject
 import java.util.*
 
 private const val TAG = "AccountUtils"
+
+// --- NEU: Hier landet der Code aus dem Browser / WebView ---
+object MicrosoftAuthCodeHolder {
+    @Volatile var code: String? = null
+    @Volatile var error: String? = null
+    fun reset() { code = null; error = null }
+}
 
 fun Account.isAuthServerAccount(): Boolean {
     return !isLocalAccount() && !Objects.isNull(otherBaseUrl) && otherBaseUrl != "0"
@@ -75,7 +83,7 @@ fun Account.isSkinChangeAllowed(): Boolean {
 
 fun Account.accountTypePriority(): Int {
     return when (this.accountType) {
-        AccountType.MICROSOFT.tag -> 0 //微软账号优先
+        AccountType.MICROSOFT.tag -> 0
         null -> Int.MAX_VALUE
         else -> 1
     }
@@ -83,9 +91,6 @@ fun Account.accountTypePriority(): Int {
 
 private const val MICROSOFT_LOGGING_TASK = "microsoft_logging_task"
 
-/**
- * 检查当前微软账号登陆是否正在进行中
- */
 fun isMicrosoftLogging() = TaskSystem.containsTask(MICROSOFT_LOGGING_TASK)
 
 fun microsoftLogin(
@@ -104,53 +109,64 @@ fun microsoftLogin(
         id = MICROSOFT_LOGGING_TASK,
         dispatcher = Dispatchers.IO,
         task = { task ->
-            Logger.info(TAG, "Starting Microsoft account login")
+            Logger.info(TAG, "Starting Microsoft account login (Browser / Auth-Code Flow)")
+            MicrosoftAuthCodeHolder.reset()
             task.updateProgress(-1f)
             task.updateMessage(androidText(R.string.account_microsoft_fetch_device_code))
-            val deviceCode = fetchDeviceCodeResponse(coroutineContext)
-            Logger.debug(TAG, "Device code received, verification url: ${deviceCode.verificationUrl}, expires in ${deviceCode.expiresIn}s")
+
+            // 1. Browser-Login-URL bauen (statt Device-Code!)
+            val authUrl = buildFoxyMicrosoftAuthUrl()
+            Logger.debug(TAG, "Auth URL: $authUrl")
+
             withContext(Dispatchers.Main) {
-                copyText(COPY_LABEL_DEVICE_CODE, deviceCode.userCode, context, false)
-            }
-            showToast(
-                androidText(R.string.account_microsoft_coped_device_code, deviceCode.userCode),
-                Toast.LENGTH_SHORT
-            )
-            if (useSystemBrowser) {
-                toSystemBrowser(deviceCode.verificationUrl)
-            } else {
-                toWeb(deviceCode.verificationUrl)
-            }
-            task.updateProgress(-1f)
-            task.updateMessage(androidText(R.string.account_microsoft_get_token, deviceCode.userCode))
-            val tokenResponse = getTokenResponse(deviceCode, coroutineContext) { time ->
                 if (useSystemBrowser) {
-                    //验证在系统浏览器中进行
-                    false
+                    toSystemBrowser(authUrl)
                 } else {
-                    (!checkIfInWebScreen()).also { exit ->
-                        if (exit && time > 0) {
-                            //如果已退出网页，则视为用户想要退出登录
-                            //弹出提示
-                            Logger.debug(TAG, "User left the web page during device code polling")
-                            showToast(
-                                androidText(R.string.account_microsoft_exit_by_user),
-                                Toast.LENGTH_LONG
-                            )
-                        }
-                    }
+                    toWeb(authUrl)
                 }
             }
+
+            // 2. Auf den Code warten (max. 10 Minuten)
+            // Der Code wird von der WebView / vom Deep-Link in MicrosoftAuthCodeHolder.code gesetzt
+            task.updateProgress(-1f)
+            task.updateMessage(androidText(R.string.account_microsoft_get_token, ""))
+            var code: String? = null
+            val start = System.currentTimeMillis()
+            while (System.currentTimeMillis() - start < 10 * 60 * 1000) {
+                code = MicrosoftAuthCodeHolder.code
+                if (code != null) break
+                if (MicrosoftAuthCodeHolder.error != null) {
+                    throw CancellationException("Microsoft login error: ${MicrosoftAuthCodeHolder.error}")
+                }
+                // Wenn User die WebView verlassen hat -> abbrechen
+                if (!useSystemBrowser && !checkIfInWebScreen()) {
+                    Logger.debug(TAG, "User left the web page during Microsoft login")
+                    showToast(androidText(R.string.account_microsoft_exit_by_user), Toast.LENGTH_LONG)
+                    throw CancellationException("User left web page")
+                }
+                delay(500)
+            }
+            val authCode = code ?: throw CancellationException("Microsoft login timed out - no code received")
+
             if (!useSystemBrowser) {
                 backToMain()
             }
-            val account = microsoftAuth(
-                AuthType.Access,
-                tokenResponse.refreshToken,
-                tokenResponse.accessToken,
-                updateProgress = task::updateProgress,
-                updateMessage = task::updateMessage,
-            )
+
+            // 3. Code gegen Token tauschen + Xbox + Minecraft (wie bisher)
+            task.updateProgress(0.1f)
+            val account = exchangeAuthorizationCode(
+                code = authCode,
+                context = coroutineContext
+            ) { asyncStatus ->
+                when (asyncStatus) {
+                    AsyncStatus.GETTING_ACCESS_TOKEN -> { task.updateProgress(0.25f); task.updateMessage(androidText(R.string.account_microsoft_getting_access_token)) }
+                    AsyncStatus.GETTING_XBL_TOKEN -> { task.updateProgress(0.4f); task.updateMessage(androidText(R.string.account_microsoft_getting_xbl_token)) }
+                    AsyncStatus.GETTING_XSTS_TOKEN -> { task.updateProgress(0.55f); task.updateMessage(androidText(R.string.account_microsoft_getting_xsts_token)) }
+                    AsyncStatus.AUTHENTICATE_MINECRAFT -> { task.updateProgress(0.7f); task.updateMessage(androidText(R.string.account_microsoft_authenticate_minecraft)) }
+                    AsyncStatus.VERIFY_GAME_OWNERSHIP -> { task.updateProgress(0.85f); task.updateMessage(androidText(R.string.account_microsoft_verify_game_ownership)) }
+                    AsyncStatus.GETTING_PLAYER_PROFILE -> { task.updateProgress(1f); task.updateMessage(androidText(R.string.account_microsoft_getting_player_profile)) }
+                }
+            }
             task.updateMessage(androidText(R.string.account_logging_in_saving))
             account.downloadYggdrasil()
             AccountsManager.saveAccount(account)
@@ -275,9 +291,6 @@ fun otherLogin(
     ).justLogin(context, account)
 }
 
-/**
- * 该异常代表本地存储的凭据已被服务端拒绝，无法通过刷新恢复，需要重新登录账号
- */
 fun Throwable.isReloginRequired(): Boolean {
     val error = (this as? AccountLoginException)?.error ?: return false
     return error is LoginError.CredentialsExpired ||
@@ -286,9 +299,6 @@ fun Throwable.isReloginRequired(): Boolean {
                     error.httpStatus == 403)
 }
 
-/**
- * 离线账号登陆
- */
 fun localLogin(userName: String, userUUID: String?) {
     val account = if (userUUID != null) {
         Account(
@@ -297,7 +307,6 @@ fun localLogin(userName: String, userUUID: String?) {
             accountType = AccountType.LOCAL.tag
         )
     } else {
-        //如果不填，则使用默认生成的 uuid
         Account(
             username = userName,
             accountType = AccountType.LOCAL.tag
@@ -306,14 +315,8 @@ fun localLogin(userName: String, userUUID: String?) {
     AccountsManager.saveAccount(account)
 }
 
-/**
- * [From HMCL](https://github.com/HMCL-dev/HMCL/blob/5c2bb1cc251901dd471a8aa8048d90c22bb56916/HMCLCore/src/main/java/org/jackhuang/hmcl/util/gson/UUIDTypeAdapter.java#L55)
- */
 private val regex = Regex("(\\w{8})(\\w{4})(\\w{4})(\\w{4})(\\w{12})")
 
-/**
- * [From HMCL](https://github.com/HMCL-dev/HMCL/blob/5c2bb1cc251901dd471a8aa8048d90c22bb56916/HMCLCore/src/main/java/org/jackhuang/hmcl/util/gson/UUIDTypeAdapter.java#L57-L59)
- */
 fun accountUUID(input: String): UUID {
     val formatted = regex.replace(input, "$1-$2-$3-$4-$5")
     return UUID.fromString(formatted)
@@ -323,9 +326,6 @@ fun accountUUID(input: UUID): String {
     return input.toString().replace("-", "")
 }
 
-/**
- * [From HMCL](https://github.com/HMCL-dev/HMCL/blob/5c2bb1cc251901dd471a8aa8048d90c22bb56916/HMCLCore/src/main/java/org/jackhuang/hmcl/auth/offline/OfflineAccountFactory.java#L79-L81)
- */
 fun getUUIDFromUserName(username: String): UUID {
     return UUID.nameUUIDFromBytes(("OfflinePlayer:$username").toByteArray(Charsets.UTF_8))
 }
@@ -340,7 +340,6 @@ fun addOtherServer(
             task.updateMessage(androidText(R.string.account_other_login_getting_full_url))
             val isNide8 = isValidPassportId(serverUrl)
             val fullServerUrl = if (isNide8) {
-                //可能是一个统一通行证服务器ID
                 "https://auth.mc-user.com:233/$serverUrl"
             } else {
                 tryGetFullServerUrl(serverUrl)
@@ -356,7 +355,6 @@ fun addOtherServer(
             }.getOrNull()?.let { data ->
                 JSONObject(data).optJSONObject("meta")?.let { meta ->
                     if (AccountsManager.isAuthServerExists(fullServerUrl)) {
-                        //确保服务器不重复
                         return@runTask
                     }
                     val server = AuthServer(
@@ -383,9 +381,6 @@ fun addOtherServer(
     TaskSystem.submitTask(task)
 }
 
-/**
- * 获取账号类型名称
- */
 @Composable
 fun getAccountTypeName(account: Account): String {
     return if (account.isMicrosoftAccount()) {
@@ -397,10 +392,6 @@ fun getAccountTypeName(account: Account): String {
     }
 }
 
-/**
- * 修改自源代码：[HMCL Core: AuthlibInjectorServer.java](https://github.com/HMCL-dev/HMCL/blob/b38076f/HMCLCore/src/main/java/org/jackhuang/hmcl/auth/authlibinjector/AuthlibInjectorServer.java#L53-L85)
- * <br>原项目版权归原作者所有，遵循GPL v3协议
- */
 fun tryGetFullServerUrl(baseUrl: String): String {
     fun String.addSlashIfMissing(): String {
         if (!endsWith("/")) return "$this/"
@@ -433,27 +424,16 @@ fun tryGetFullServerUrl(baseUrl: String): String {
     }
 }
 
-/**
- * 修改自源代码：[HMCL Core: AuthlibInjectorServer.java](https://github.com/HMCL-dev/HMCL/blob/main/HMCLCore/src/main/java/org/jackhuang/hmcl/auth/authlibinjector/AuthlibInjectorServer.java#L90-#L96)
- * <br>原项目版权归原作者所有，遵循GPL v3协议
- */
 private fun addHttpsIfMissing(baseUrl: String): String {
     return if (!baseUrl.startsWith("http://", true) && !baseUrl.startsWith("https://")) {
         "https://$baseUrl".lowercase(Locale.ROOT)
     } else baseUrl.lowercase(Locale.ROOT)
 }
 
-/**
- * 从统一通行证服务器URL中截取服务器ID
- */
 fun getPassportServerId(url: String): String {
     return url.replace("https://auth.mc-user.com:233/", "").trimEnd('/')
 }
 
-/**
- * 检查是否为32位16进制字符串，这可能是一个
- * 统一通行证的服务器ID
- */
 private fun isValidPassportId(id: String): Boolean {
     val pattern = Regex("^[0-9a-f]{32}$", RegexOption.IGNORE_CASE)
     return pattern.matches(id)
