@@ -146,12 +146,8 @@ fun microsoftLogin(
                 delay(500)
                 waited += 500
             }
-            if (error != null) throw AccountLoginException(
-                LoginError.Api(LoginStage.MICROSOFT_AUTH, 400, "Microsoft login failed: $error")
-            )
-            val authCode = code ?: throw AccountLoginException(
-                LoginError.Api(LoginStage.MICROSOFT_AUTH, 408, "Login timeout - no code received")
-            )
+            if (error != null) throw RuntimeException("Microsoft login failed: $error")
+            val authCode = code ?: throw RuntimeException("Login timeout - no code received")
             Logger.info(TAG, "Auth code received, exchanging for token")
 
             // 4. Code gegen Token tauschen
