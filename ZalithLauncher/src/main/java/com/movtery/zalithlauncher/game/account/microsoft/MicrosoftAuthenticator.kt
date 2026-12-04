@@ -287,9 +287,15 @@ suspend fun getTokenResponse(
                 },
                 context = context
             )
+        } catch (e: com.movtery.zalithlauncher.game.account.AccountLoginException) {
+            val api = e.error as? com.movtery.zalithlauncher.game.account.LoginError.Api
+            val code = api?.response?.code ?: ""
+            if (code == "authorization_pending" || code == "slow_down") continue
+            throw e
         } catch (e: Exception) {
-            val msg = e.message ?: ""
-            if (msg.contains("authorization_pending") || msg.contains("400")) continue
+            val msg = (e.message ?: "") + " " + (e.cause?.message ?: "")
+            if (msg.contains("authorization_pending") || msg.contains("slow_down")) continue
+            if (msg.contains("400")) continue
             throw e
         }
     }
