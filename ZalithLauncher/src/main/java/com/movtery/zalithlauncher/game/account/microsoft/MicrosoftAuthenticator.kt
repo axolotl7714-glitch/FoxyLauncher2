@@ -232,3 +232,28 @@ private fun JsonElement?.text() = this?.jsonPrimitive?.content.orEmpty()
 
 private suspend fun <T> withRetry(maxRetries: Int = 3, initialDelay: Long = 1000, maxDelay: Long = 10_000, block: suspend () -> T): T =
     withNetworkRetry("MicrosoftAuthenticator", maxRetries, initialDelay, maxDelay, block)
+
+
+// --- Wiederhergestellt für AccountUtils.kt ---
+@kotlinx.serialization.Serializable
+data class DeviceCodeResponse(
+    @kotlinx.serialization.SerialName("user_code") val userCode: String = "",
+    @kotlinx.serialization.SerialName("device_code") val deviceCode: String = "",
+    @kotlinx.serialization.SerialName("verification_uri") val verificationUri: String = "",
+    @kotlinx.serialization.SerialName("expires_in") val expiresIn: Int = 900,
+    @kotlinx.serialization.SerialName("interval") val interval: Int = 5,
+    @kotlinx.serialization.SerialName("message") val message: String = ""
+)
+
+suspend fun fetchDeviceCodeResponse(): DeviceCodeResponse {
+    return withRetry {
+        submitForm<DeviceCodeResponse>(
+            url = "$MICROSOFT_AUTH_URL$TENANT/oauth2/v2.0/devicecode",
+            parameters = Parameters.build {
+                append("client_id", FOXY_CLIENT_ID)
+                append("scope", FOXY_SCOPE)
+            },
+            context = kotlin.coroutines.EmptyCoroutineContext
+        )
+    }
+}    
