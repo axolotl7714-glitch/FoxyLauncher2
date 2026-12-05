@@ -1,6 +1,7 @@
 package com.movtery.zalithlauncher.ui.screens.content
 
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.graphics.Bitmap
 import android.net.Uri
 import android.webkit.CookieManager
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -49,31 +51,22 @@ fun NavBackStack<TitledNavKey>.navigateToWeb(webUrl: String) = this.navigateTo(
     useClassEquality = true
 )
 
-// === FIX: Code in ?code= UND #code= finden + richtig decodieren ===
 private fun checkMicrosoftRedirect(url: String?): String? {
     if (url == null) return null
     if (!url.contains("code=") && !url.contains("error=")) return null
-
     var authCode: String? = null
     var authError: String? = null
-
     try {
         val uri = Uri.parse(url)
         authCode = uri.getQueryParameter("code")
         authError = uri.getQueryParameter("error")
-
-        // FIX 1: Microsoft schickt Code oft nach # statt nach ?
         if (authCode == null && authError == null && uri.fragment != null) {
             val fragUri = Uri.parse("https://x/?" + uri.fragment)
             authCode = fragUri.getQueryParameter("code")
             authError = fragUri.getQueryParameter("error")
         }
-
-        // FIX 2: Letzter Versuch - direkt im Text suchen
         if (authCode == null && url.contains("code=")) {
-            var raw = url.substringAfter("code=")
-                .substringBefore("&")
-                .substringBefore("#")
+            var raw = url.substringAfter("code=").substringBefore("&").substringBefore("#")
             if (raw.isNotEmpty()) {
                 authCode = try { URLDecoder.decode(raw, "UTF-8") } catch (e: Exception) { raw }
             }
@@ -81,10 +74,7 @@ private fun checkMicrosoftRedirect(url: String?): String? {
         if (authError == null && url.contains("error=")) {
             authError = url.substringAfter("error=").substringBefore("&").substringBefore("#")
         }
-    } catch (e: Exception) {
-        return null
-    }
-
+    } catch (e: Exception) { return null }
     if (!authCode.isNullOrEmpty()) {
         MicrosoftAuthCodeHolder.authCode = authCode
         return authCode
@@ -117,12 +107,16 @@ fun WebViewScreen(
         val webViewHolder = remember { mutableStateOf<WebView?>(null) }
         var codeCaptured by remember { mutableStateOf(false) }
 
-        // FIX 3: Wenn Code da -> WebView stoppen, Kreis aus!
+        // FIX: Wenn Code da -> Stoppen + 1 Sekunde warten + AUTOMATISCH ZURÜCK!
         LaunchedEffect(codeCaptured) {
             if (codeCaptured) {
                 webViewHolder.value?.stopLoading()
-                webViewHolder.value?.loadUrl("about:blank")
                 isWebLoading = false
+                kotlinx.coroutines.delay(800)
+                // Das ist wie wenn du auf den Zurück-Pfeil oben links drückst!
+                try {
+                    (context as? Activity)?.onBackPressedDispatcher?.onBackPressed()
+                } catch (e: Exception) {}
             }
         }
 
@@ -140,84 +134,82 @@ fun WebViewScreen(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)
                     )
                 }
-                AnimatedVisibility(visible = webUrl.isNotEmptyOrBlank() && !codeCaptured) {
-                    MarqueeText(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)
-                            .clickable(enabled = urlAvailable) {
-                                eventViewModel.sendEvent(EventViewModel.Event.OpenLink(webUrl))
-                            },
-                        text = webUrl,
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-                AndroidView(
-                    modifier = Modifier.fillMaxSize(),
-                    factory = {
-                        WebView(context).apply {
-                            webViewClient = object : WebViewClient() {
-                                override fun shouldOverrideUrlLoading(
-                                    view: WebView?,
-                                    request: WebResourceRequest?
-                                ): Boolean {
-                                    val url = request?.url?.toString()
-                                    if (url != null && (url.contains("oauth20_desktop") || url.contains("code=") || url.contains("error="))) {
+                // Wenn Code da, zeigen wir statt weißem Bild "Login erfolgreich!"
+                if (codeCaptured) {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text(text = "Login erfolgreich! Einen Moment...", style = MaterialTheme.typography.bodyLarge)
+                    }
+                } else {
+                    AnimatedVisibility(visible = webUrl.isNotEmptyOrBlank()) {
+                        MarqueeText(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)
+                                .clickable(enabled = urlAvailable) {
+                                    eventViewModel.sendEvent(EventViewModel.Event.OpenLink(webUrl))
+                                },
+                            text = webUrl,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                    AndroidView(
+                        modifier = Modifier.fillMaxSize(),
+                        factory = {
+                            WebView(context).apply {
+                                webViewClient = object : WebViewClient() {
+                                    override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
+                                        val url = request?.url?.toString()
                                         if (checkMicrosoftRedirect(url) != null) {
                                             codeCaptured = true
                                             view?.stopLoading()
                                             return true
                                         }
-                                    } else if (checkMicrosoftRedirect(url) != null) {
-                                        codeCaptured = true
-                                        view?.stopLoading()
-                                        return true
+                                        return false
                                     }
-                                    return false
-                                }
-                                override fun doUpdateVisitedHistory(view: WebView?, url: String?, isReload: Boolean) {
-                                    super.doUpdateVisitedHistory(view, url, isReload)
-                                    if (checkMicrosoftRedirect(url) != null) {
-                                        codeCaptured = true
-                                        view?.stopLoading()
+                                    override fun doUpdateVisitedHistory(view: WebView?, url: String?, isReload: Boolean) {
+                                        super.doUpdateVisitedHistory(view, url, isReload)
+                                        if (checkMicrosoftRedirect(url) != null) {
+                                            codeCaptured = true
+                                            view?.stopLoading()
+                                        }
+                                        if (url != null && !codeCaptured) webUrl = url
                                     }
-                                    if (url != null && !codeCaptured) webUrl = url
-                                }
-                                override fun onPageFinished(view: WebView?, url: String?) {
-                                    super.onPageFinished(view, url)
-                                    if (checkMicrosoftRedirect(url) != null) {
-                                        codeCaptured = true
-                                        view?.stopLoading()
-                                        return
+                                    override fun onPageFinished(view: WebView?, url: String?) {
+                                        super.onPageFinished(view, url)
+                                        if (checkMicrosoftRedirect(url) != null) {
+                                            codeCaptured = true
+                                            view?.stopLoading()
+                                            return
+                                        }
+                                        webUrl = url ?: ""
+                                        isWebLoading = false
                                     }
-                                    webUrl = url ?: ""
-                                    isWebLoading = false
-                                }
-                                override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
-                                    super.onPageStarted(view, url, favicon)
-                                    if (checkMicrosoftRedirect(url) != null) {
-                                        codeCaptured = true
-                                        view?.stopLoading()
-                                        return
+                                    override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
+                                        super.onPageStarted(view, url, favicon)
+                                        if (checkMicrosoftRedirect(url) != null) {
+                                            codeCaptured = true
+                                            view?.stopLoading()
+                                            return
+                                        }
+                                        webUrl = url ?: ""
+                                        isWebLoading = true
                                     }
-                                    webUrl = url ?: ""
-                                    isWebLoading = true
                                 }
+                                settings.javaScriptEnabled = true
+                                settings.domStorageEnabled = true
+                                settings.databaseEnabled = true
+                                settings.javaScriptCanOpenWindowsAutomatically = true
+                                settings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+                                settings.userAgentString = "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
+                                val cookieManager = CookieManager.getInstance()
+                                cookieManager.setAcceptCookie(true)
+                                cookieManager.setAcceptThirdPartyCookies(this, true)
+                                settings.cacheMode = WebSettings.LOAD_DEFAULT
+                                loadUrl(key.url)
+                                webViewHolder.value = this
                             }
-                            settings.javaScriptEnabled = true
-                            settings.domStorageEnabled = true
-                            settings.databaseEnabled = true
-                            settings.javaScriptCanOpenWindowsAutomatically = true
-                            settings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
-                            settings.userAgentString = "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
-                            val cookieManager = CookieManager.getInstance()
-                            cookieManager.setAcceptCookie(true)
-                            cookieManager.setAcceptThirdPartyCookies(this, true)
-                            settings.cacheMode = WebSettings.LOAD_DEFAULT
-                            loadUrl(key.url)
-                            webViewHolder.value = this
-                        }
-                    },
-                    update = { }
-                )
+                        },
+                        update = { }
+                    )
+                }
             }
             DisposableEffect(Unit) {
                 onDispose {
