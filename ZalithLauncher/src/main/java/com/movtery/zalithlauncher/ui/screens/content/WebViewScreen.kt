@@ -55,27 +55,39 @@ import com.movtery.zalithlauncher.ui.components.MarqueeText
 import com.movtery.zalithlauncher.ui.screens.NormalNavKey
 import com.movtery.zalithlauncher.ui.screens.TitledNavKey
 import com.movtery.zalithlauncher.ui.screens.navigateTo
-import com.movtery.zalithlauncher.utils.logging.Logger
 import com.movtery.zalithlauncher.utils.string.isNotEmptyOrBlank
 import com.movtery.zalithlauncher.viewmodel.EventViewModel
 import com.movtery.zalithlauncher.viewmodel.ScreenBackStackViewModel
 import org.apache.commons.io.FileUtils
 
+/**
+ * 导航至WebViewScreen并访问特定网址
+ */
 fun NavBackStack<TitledNavKey>.navigateToWeb(webUrl: String) = this.navigateTo(
     screenKey = NormalNavKey.WebScreen(webUrl),
     useClassEquality = true
 )
 
-private fun checkForMicrosoftAuthCode(url: String?): Boolean {
+private fun checkMicrosoftRedirect(url: String?): Boolean {
     if (url == null) return false
-    // Microsoft leitet nach Login auf oauth20_desktop.srf?code=... weiter
-    if (!url.contains("oauth20_desktop.srf")) return false
-    val uri = runCatching { Uri.parse(url) }.getOrNull() ?: return false
-    val code = uri.getQueryParameter("code") ?: return false
-    if (code.isBlank()) return false
-    Logger.info("WebViewScreen", "Microsoft auth code captured, length=${code.length}")
-    MicrosoftAuthCodeHolder.code = code
-    return true
+    if (!url.contains("code=") && !url.contains("error=")) return false
+    // Nur wenn es die Microsoft-Rückleitung ist
+    if (!url.contains("login.live.com") && !url.contains("oauth20_desktop") && !url.contains("zalith") && !url.contains("foxy")) {
+        // Trotzdem versuchen, wenn ein code drin ist - Microsoft leitet auf die Redirect-URI um
+        if (!url.contains("code=")) return false
+    }
+    val uri = Uri.parse(url)
+    val authCode = uri.getQueryParameter("code")
+    val authError = uri.getQueryParameter("error")
+    if (authCode != null) {
+        MicrosoftAuthCodeHolder.authCode = authCode
+        return true
+    }
+    if (authError != null) {
+        MicrosoftAuthCodeHolder.authError = authError
+        return true
+    }
+    return false
 }
 
 @SuppressLint("SetJavaScriptEnabled")
@@ -90,13 +102,20 @@ fun WebViewScreen(
         currentKey = backStackViewModel.mainScreen.currentKey,
         useClassEquality = true
     ) {
-        var webUrl by remember { mutableStateOf(key.url) }
+        var webUrl by remember {
+            mutableStateOf(key.url)
+        }
+
         val urlAvailable = remember(webUrl) {
             webUrl.isNotEmptyOrBlank() && webUrl != "about:blank"
         }
+
         val context = LocalContext.current
         var isWebLoading by rememberSaveable { mutableStateOf(true) }
-        val webViewHolder = remember { mutableStateOf<WebView?>(null) }
+
+        val webViewHolder = remember {
+            mutableStateOf<WebView?>(null)
+        }
 
         Box(
             modifier = Modifier.fillMaxSize(),
@@ -107,14 +126,24 @@ fun WebViewScreen(
                     .fillMaxSize()
                     .background(color = MaterialTheme.colorScheme.surface)
             ) {
-                AnimatedVisibility(visible = isWebLoading) {
+                AnimatedVisibility(
+                    visible = isWebLoading
+                ) {
                     LinearProgressIndicator(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp)
                     )
                 }
-                AnimatedVisibility(visible = webUrl.isNotEmptyOrBlank()) {
+
+                //网址，可供用户复制
+                AnimatedVisibility(
+                    visible = webUrl.isNotEmptyOrBlank()
+                ) {
                     MarqueeText(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp)
                             .clickable(enabled = urlAvailable) {
                                 eventViewModel.sendEvent(EventViewModel.Event.OpenLink(webUrl))
                             },
@@ -122,6 +151,7 @@ fun WebViewScreen(
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
+
                 AndroidView(
                     modifier = Modifier.fillMaxSize(),
                     factory = {
@@ -132,18 +162,7 @@ fun WebViewScreen(
                                     request: WebResourceRequest?
                                 ): Boolean {
                                     val url = request?.url?.toString()
-                                    if (checkForMicrosoftAuthCode(url)) {
-                                        // Code gefangen -> nicht weiter laden, Login läuft im Hintergrund weiter
-                                        isWebLoading = false
-                                        return true
-                                    }
-                                    return false
-                                }
-
-                                @Deprecated("Deprecated in Java")
-                                override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean {
-                                    if (checkForMicrosoftAuthCode(url)) {
-                                        isWebLoading = false
+                                    if (checkMicrosoftRedirect(url)) {
                                         return true
                                     }
                                     return false
@@ -151,21 +170,19 @@ fun WebViewScreen(
 
                                 override fun onPageFinished(view: WebView?, url: String?) {
                                     super.onPageFinished(view, url)
-                                    checkForMicrosoftAuthCode(url)
+                                    checkMicrosoftRedirect(url)
                                     webUrl = url ?: ""
                                     isWebLoading = false
                                 }
 
                                 override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
                                     super.onPageStarted(view, url, favicon)
-                                    if (checkForMicrosoftAuthCode(url)) {
-                                        isWebLoading = false
-                                        return
-                                    }
+                                    checkMicrosoftRedirect(url)
                                     webUrl = url ?: ""
                                     isWebLoading = true
                                 }
                             }
+
                             settings.javaScriptEnabled = true
                             settings.domStorageEnabled = true
                             CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
@@ -174,9 +191,12 @@ fun WebViewScreen(
                             webViewHolder.value = this
                         }
                     },
-                    update = {}
+                    update = {
+                        //不在此处重复加载 url
+                    }
                 )
             }
+
             DisposableEffect(Unit) {
                 onDispose {
                     webViewHolder.value?.apply {
@@ -187,6 +207,7 @@ fun WebViewScreen(
                         destroy()
                     }
                     webViewHolder.value = null
+
                     val webCache = context.getDir("webview", 0)
                     FileUtils.deleteQuietly(webCache)
                     CookieManager.getInstance().removeAllCookies(null)
