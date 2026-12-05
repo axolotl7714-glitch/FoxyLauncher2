@@ -49,7 +49,7 @@ fun NavBackStack<TitledNavKey>.navigateToWeb(webUrl: String) = this.navigateTo(
     useClassEquality = true
 )
 
-// === KOMPLETTER FIX: Code in ?code= UND #code= finden + richtig decodieren ===
+// === FIX: Code in ?code= UND #code= finden + richtig decodieren ===
 private fun checkMicrosoftRedirect(url: String?): String? {
     if (url == null) return null
     if (!url.contains("code=") && !url.contains("error=")) return null
@@ -63,7 +63,6 @@ private fun checkMicrosoftRedirect(url: String?): String? {
         authError = uri.getQueryParameter("error")
 
         // FIX 1: Microsoft schickt Code oft nach # statt nach ?
-        // z.B. oauth20_desktop.srf#code=XXX
         if (authCode == null && authError == null && uri.fragment != null) {
             val fragUri = Uri.parse("https://x/?" + uri.fragment)
             authCode = fragUri.getQueryParameter("code")
@@ -116,22 +115,14 @@ fun WebViewScreen(
         val context = LocalContext.current
         var isWebLoading by rememberSaveable { mutableStateOf(true) }
         val webViewHolder = remember { mutableStateOf<WebView?>(null) }
-        // FIX 3: Wenn Code da ist, Seite sofort schließen!
         var codeCaptured by remember { mutableStateOf(false) }
 
-        // Wenn Code gefunden -> WebView stoppen + zurück gehen
+        // FIX 3: Wenn Code da -> WebView stoppen, Kreis aus!
         LaunchedEffect(codeCaptured) {
             if (codeCaptured) {
                 webViewHolder.value?.stopLoading()
                 webViewHolder.value?.loadUrl("about:blank")
                 isWebLoading = false
-                // Kurz warten damit Holder gesetzt ist, dann zurück
-                kotlinx.coroutines.delay(300)
-                try {
-                    backStackViewModel.mainScreen.removeLastOrNull()
-                } catch (e: Exception) {
-                    // Falls remove nicht geht, einfach nichts tun - Holder ist schon gesetzt
-                }
             }
         }
 
@@ -169,7 +160,6 @@ fun WebViewScreen(
                                     request: WebResourceRequest?
                                 ): Boolean {
                                     val url = request?.url?.toString()
-                                    // Nur bei oauth20_desktop.srf oder code= abfangen
                                     if (url != null && (url.contains("oauth20_desktop") || url.contains("code=") || url.contains("error="))) {
                                         if (checkMicrosoftRedirect(url) != null) {
                                             codeCaptured = true
@@ -185,8 +175,6 @@ fun WebViewScreen(
                                 }
                                 override fun doUpdateVisitedHistory(view: WebView?, url: String?, isReload: Boolean) {
                                     super.doUpdateVisitedHistory(view, url, isReload)
-                                    // FIX: Microsoft macht nach dem E-Mail-Code einen JS-Redirect
-                                    // ohne onPageStarted - nur hier sehen wir ihn!
                                     if (checkMicrosoftRedirect(url) != null) {
                                         codeCaptured = true
                                         view?.stopLoading()
@@ -214,7 +202,6 @@ fun WebViewScreen(
                                     isWebLoading = true
                                 }
                             }
-                            // FIX: Als echter Chrome ausgeben, sonst blockt Microsoft den Code-Login!
                             settings.javaScriptEnabled = true
                             settings.domStorageEnabled = true
                             settings.databaseEnabled = true
