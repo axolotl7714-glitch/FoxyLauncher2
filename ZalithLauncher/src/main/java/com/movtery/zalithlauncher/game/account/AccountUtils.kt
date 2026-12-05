@@ -150,20 +150,16 @@ fun microsoftLogin(
             val authCode = code ?: throw RuntimeException("Login timeout - no code received")
             Logger.info(TAG, "Auth code received, exchanging for token")
 
-            // 4. Code gegen Token tauschen
-            val tokenResponse = exchangeAuthorizationCode(authCode, coroutineContext)
+            // 4. FIX: exchangeAuthorizationCode macht SCHON den ganzen Login!
+            // XBL + XSTS + Minecraft + Profil alles in einem!
+            // NICHT nochmal microsoftAuth aufrufen, sonst wird der Code 2x benutzt und Microsoft blockt!
+            val account = exchangeAuthorizationCode(authCode, coroutineContext)
 
             backToMain()
-            val account = microsoftAuth(
-                AuthType.Access,
-                tokenResponse.refreshToken,
-                tokenResponse.accessToken,
-                updateProgress = task::updateProgress,
-                updateMessage = task::updateMessage,
-            )
             task.updateMessage(androidText(R.string.account_logging_in_saving))
             account.downloadYggdrasil()
-            AccountsManager.saveAccount(account)
+            // FIX: suspendSaveAccount statt saveAccount - warten bis wirklich gespeichert!
+            AccountsManager.suspendSaveAccount(account)
             AccountsManager.markSessionValidated(account)
             Logger.info(TAG, "Microsoft account login successful: ${account.username}")
             onSuccess()
