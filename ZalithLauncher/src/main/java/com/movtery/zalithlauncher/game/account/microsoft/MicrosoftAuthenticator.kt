@@ -43,9 +43,11 @@ import com.movtery.zalithlauncher.utils.network.withRetry as withNetworkRetry
 
 private const val TAG = "MicrosoftAuth"
 
+// === AERIX STYLE - KEINE DRITTANBIETER-SPERRE ===
 const val FOXY_CLIENT_ID = "00000000402b5328"
 const val FOXY_REDIRECT_URI = "https://login.live.com/oauth20_desktop.srf"
-const val FOXY_SCOPE = "XboxLive.signin offline_access openid profile email"
+// WICHTIG: Genau dieser Scope wie bei Aerix, sonst blockt Microsoft!
+const val FOXY_SCOPE = "service::user.auth.xboxlive.com::MBI_SSL"
 
 const val MICROSOFT_AUTH_URL = "https://login.microsoftonline.com"
 const val LIVE_AUTH_URL = "https://login.live.com"
@@ -70,12 +72,14 @@ suspend fun exchangeAuthorizationCode(
     statusUpdate(AsyncStatus.GETTING_ACCESS_TOKEN)
     val tokenResponse = withRetry {
         submitForm<JsonObject>(
-            url = "$MICROSOFT_AUTH_URL$TENANT/oauth2/v2.0/token",
+            // AERIX: altes live.com, NICHT microsoftonline v2.0 - sonst Sperre!
+            url = "$LIVE_AUTH_URL/oauth20_token.srf",
             parameters = Parameters.build {
                 append("client_id", FOXY_CLIENT_ID)
                 append("code", code)
-                append("redirect_uri", FOXY_REDIRECT_URI)
                 append("grant_type", "authorization_code")
+                append("redirect_url", FOXY_REDIRECT_URI)
+                append("scope", FOXY_SCOPE)
             },
             context = context
         )
@@ -126,6 +130,8 @@ private suspend fun refreshAccessToken(refreshToken: String, update: (AsyncStatu
                     append("client_id", FOXY_CLIENT_ID)
                     append("refresh_token", refreshToken)
                     append("grant_type", "refresh_token")
+                    append("redirect_url", FOXY_REDIRECT_URI)
+                    append("scope", FOXY_SCOPE)
                 },
             )
             Pair(response["access_token"].text(), response["refresh_token"]?.jsonPrimitive?.content ?: refreshToken)
@@ -233,7 +239,7 @@ private fun JsonElement?.text() = this?.jsonPrimitive?.content.orEmpty()
 private suspend fun <T> withRetry(maxRetries: Int = 3, initialDelay: Long = 1000, maxDelay: Long = 10_000, block: suspend () -> T): T =
     withNetworkRetry("MicrosoftAuthenticator", maxRetries, initialDelay, maxDelay, block)
 
-// --- Wiederhergestellt für AccountUtils.kt ---
+// --- Für AccountUtils.kt - bleibt drin, wird aber beim Direkt-Login nicht benutzt ---
 @kotlinx.serialization.Serializable
 data class DeviceCodeResponse(
     @kotlinx.serialization.SerialName("user_code") val userCode: String = "",
