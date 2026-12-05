@@ -1,21 +1,3 @@
-/*
- * Zalith Launcher 2
- * Copyright (C) 2025-2026 MovTery <movtery228@qq.com> and contributors
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/gpl-3.0.txt>.
- */
-
 package com.movtery.zalithlauncher.ui.screens.content
 
 import android.annotation.SuppressLint
@@ -60,9 +42,6 @@ import com.movtery.zalithlauncher.viewmodel.EventViewModel
 import com.movtery.zalithlauncher.viewmodel.ScreenBackStackViewModel
 import org.apache.commons.io.FileUtils
 
-/**
- * 导航至WebViewScreen并访问特定网址
- */
 fun NavBackStack<TitledNavKey>.navigateToWeb(webUrl: String) = this.navigateTo(
     screenKey = NormalNavKey.WebScreen(webUrl),
     useClassEquality = true
@@ -71,11 +50,6 @@ fun NavBackStack<TitledNavKey>.navigateToWeb(webUrl: String) = this.navigateTo(
 private fun checkMicrosoftRedirect(url: String?): Boolean {
     if (url == null) return false
     if (!url.contains("code=") && !url.contains("error=")) return false
-    // Nur wenn es die Microsoft-Rückleitung ist
-    if (!url.contains("login.live.com") && !url.contains("oauth20_desktop") && !url.contains("zalith") && !url.contains("foxy")) {
-        // Trotzdem versuchen, wenn ein code drin ist - Microsoft leitet auf die Redirect-URI um
-        if (!url.contains("code=")) return false
-    }
     val uri = Uri.parse(url)
     val authCode = uri.getQueryParameter("code")
     val authError = uri.getQueryParameter("error")
@@ -102,20 +76,13 @@ fun WebViewScreen(
         currentKey = backStackViewModel.mainScreen.currentKey,
         useClassEquality = true
     ) {
-        var webUrl by remember {
-            mutableStateOf(key.url)
-        }
-
+        var webUrl by remember { mutableStateOf(key.url) }
         val urlAvailable = remember(webUrl) {
             webUrl.isNotEmptyOrBlank() && webUrl != "about:blank"
         }
-
         val context = LocalContext.current
         var isWebLoading by rememberSaveable { mutableStateOf(true) }
-
-        val webViewHolder = remember {
-            mutableStateOf<WebView?>(null)
-        }
+        val webViewHolder = remember { mutableStateOf<WebView?>(null) }
 
         Box(
             modifier = Modifier.fillMaxSize(),
@@ -126,24 +93,14 @@ fun WebViewScreen(
                     .fillMaxSize()
                     .background(color = MaterialTheme.colorScheme.surface)
             ) {
-                AnimatedVisibility(
-                    visible = isWebLoading
-                ) {
+                AnimatedVisibility(visible = isWebLoading) {
                     LinearProgressIndicator(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp)
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)
                     )
                 }
-
-                //网址，可供用户复制
-                AnimatedVisibility(
-                    visible = webUrl.isNotEmptyOrBlank()
-                ) {
+                AnimatedVisibility(visible = webUrl.isNotEmptyOrBlank()) {
                     MarqueeText(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp)
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)
                             .clickable(enabled = urlAvailable) {
                                 eventViewModel.sendEvent(EventViewModel.Event.OpenLink(webUrl))
                             },
@@ -151,7 +108,6 @@ fun WebViewScreen(
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
-
                 AndroidView(
                     modifier = Modifier.fillMaxSize(),
                     factory = {
@@ -162,19 +118,22 @@ fun WebViewScreen(
                                     request: WebResourceRequest?
                                 ): Boolean {
                                     val url = request?.url?.toString()
-                                    if (checkMicrosoftRedirect(url)) {
-                                        return true
-                                    }
+                                    if (checkMicrosoftRedirect(url)) return true
                                     return false
                                 }
-
+                                override fun doUpdateVisitedHistory(view: WebView?, url: String?, isReload: Boolean) {
+                                    super.doUpdateVisitedHistory(view, url, isReload)
+                                    // FIX: Microsoft macht nach dem E-Mail-Code einen JS-Redirect
+                                    // ohne onPageStarted - nur hier sehen wir ihn!
+                                    checkMicrosoftRedirect(url)
+                                    if (url != null) webUrl = url
+                                }
                                 override fun onPageFinished(view: WebView?, url: String?) {
                                     super.onPageFinished(view, url)
                                     checkMicrosoftRedirect(url)
                                     webUrl = url ?: ""
                                     isWebLoading = false
                                 }
-
                                 override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
                                     super.onPageStarted(view, url, favicon)
                                     checkMicrosoftRedirect(url)
@@ -182,21 +141,24 @@ fun WebViewScreen(
                                     isWebLoading = true
                                 }
                             }
-
+                            // FIX: Als echter Chrome ausgeben, sonst blockt Microsoft den Code-Login!
                             settings.javaScriptEnabled = true
                             settings.domStorageEnabled = true
-                            CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
-                            settings.cacheMode = WebSettings.LOAD_NO_CACHE
+                            settings.databaseEnabled = true
+                            settings.javaScriptCanOpenWindowsAutomatically = true
+                            settings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+                            settings.userAgentString = "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
+                            val cookieManager = CookieManager.getInstance()
+                            cookieManager.setAcceptCookie(true)
+                            cookieManager.setAcceptThirdPartyCookies(this, true)
+                            settings.cacheMode = WebSettings.LOAD_DEFAULT
                             loadUrl(key.url)
                             webViewHolder.value = this
                         }
                     },
-                    update = {
-                        //不在此处重复加载 url
-                    }
+                    update = { }
                 )
             }
-
             DisposableEffect(Unit) {
                 onDispose {
                     webViewHolder.value?.apply {
@@ -207,7 +169,6 @@ fun WebViewScreen(
                         destroy()
                     }
                     webViewHolder.value = null
-
                     val webCache = context.getDir("webview", 0)
                     FileUtils.deleteQuietly(webCache)
                     CookieManager.getInstance().removeAllCookies(null)
