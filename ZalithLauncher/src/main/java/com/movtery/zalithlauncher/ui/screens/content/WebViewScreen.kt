@@ -3,6 +3,7 @@ package com.movtery.zalithlauncher.ui.screens.content
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.net.Uri
+import android.util.Log
 import android.webkit.CookieManager
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
@@ -21,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,6 +43,7 @@ import com.movtery.zalithlauncher.ui.screens.navigateTo
 import com.movtery.zalithlauncher.utils.string.isNotEmptyOrBlank
 import com.movtery.zalithlauncher.viewmodel.EventViewModel
 import com.movtery.zalithlauncher.viewmodel.ScreenBackStackViewModel
+import kotlinx.coroutines.delay
 import org.apache.commons.io.FileUtils
 
 fun NavBackStack<TitledNavKey>.navigateToWeb(webUrl: String) = this.navigateTo(
@@ -48,62 +51,57 @@ fun NavBackStack<TitledNavKey>.navigateToWeb(webUrl: String) = this.navigateTo(
     useClassEquality = true
 )
 
-// NUR echte Microsoft Redirect-URLs abfangen!
-// Alles andere (Login-Seite, 2FA, code_challenge, etc.) IGNORIEREN!
 private fun isMicrosoftRedirectUrl(url: String): Boolean {
     val lower = url.lowercase()
     return when {
-        // Klassischer Desktop-Redirect von Microsoft
         lower.contains("oauth20_desktop.srf") -> true
-        // Native Client Redirect
         lower.contains("oauth2/nativeclient") -> true
-        // Localhost Redirect (wird oft benutzt)
         lower.contains("localhost") -> true
         lower.contains("127.0.0.1") -> true
-        // Custom Scheme, z.B. zalith://, msauth://, foxy://
         lower.startsWith("zalith://") -> true
         lower.startsWith("msauth://") -> true
         lower.startsWith("foxy://") -> true
-        // Generisch: Redirect-URL, die NICHT die Authorize-Seite ist
-        // und einen code-Parameter hat
         lower.contains("login.live.com") && lower.contains("code=") && !lower.contains("authorize") -> true
         lower.contains("login.microsoftonline.com") && lower.contains("code=") && !lower.contains("authorize") -> true
         else -> false
     }
 }
 
-private fun checkMicrosoftRedirect(url: String?): String? {
-    if (url == null) return null
-    // WICHTIG: Erst prüfen ob es überhaupt ein Redirect ist!
-    // Sonst fangen wir den falschen Code von der Login-Seite ab!
-    if (!isMicrosoftRedirectUrl(url)) return null
-
+private fun parseAuthCode(url: String): String? {
     try {
-        val uri = Uri.parse(url)
-        // NUR exakten Parameter "code" nehmen!
-        // NIEMALS substringAfter("code="), sonst erwischen wir code_challenge!
-        var authCode = uri.getQueryParameter("code")
-        var authError = uri.getQueryParameter("error")
+        // 1. Query ?code=
+        var code = Uri.parse(url).getQueryParameter("code")
+        // 2. Fragment #code=
+        if (code == null) {
+            val frag = Uri.parse(url).fragment
+            if (frag != null) {
+                frag.split("&").forEach { part ->
+                    if (part.startsWith("code=")) code = part.substringAfter("code=")
+                }
+            }
+        }
+        // 3. Regex als Fallback, nur echtes ? & # code=, NICHT code_challenge!
+        if (code == null) {
+            code = Regex("[?&#]code=([^&#]+)").find(url)?.groupValues?.get(1)
+        }
+        return code?.let { Uri.decode(it) }?.takeIf { it.isNotEmpty() }
+    } catch (e: Exception) { return null }
+}
 
-        // Code kann auch im Fragment stehen: #code=xxx
-        if (authCode == null && uri.fragment != null) {
-            val fragUri = Uri.parse("https://x/?" + uri.fragment)
-            authCode = fragUri.getQueryParameter("code")
-            if (authError == null) authError = fragUri.getQueryParameter("error")
+private fun parseAuthError(url: String): String? {
+    try {
+        var err = Uri.parse(url).getQueryParameter("error")
+        if (err == null) {
+            val frag = Uri.parse(url).fragment
+            if (frag != null) {
+                frag.split("&").forEach { part ->
+                    if (part.startsWith("error=")) err = part.substringAfter("error=")
+                }
+            }
         }
-
-        if (!authCode.isNullOrEmpty()) {
-            MicrosoftAuthCodeHolder.authCode = authCode
-            return authCode
-        }
-        if (!authError.isNullOrEmpty()) {
-            MicrosoftAuthCodeHolder.authError = authError
-            return "ERROR:$authError"
-        }
-    } catch (e: Exception) {
-        return null
-    }
-    return null
+        if (err == null) err = Regex("[?&#]error=([^&#]+)").find(url)?.groupValues?.get(1)
+        return err?.let { Uri.decode(it) }?.takeIf { it.isNotEmpty() }
+    } catch (e: Exception) { return null }
 }
 
 @SuppressLint("SetJavaScriptEnabled")
@@ -126,35 +124,55 @@ fun WebViewScreen(
         var isWebLoading by rememberSaveable { mutableStateOf(true) }
         val webViewHolder = remember { mutableStateOf<WebView?>(null) }
         var codeCaptured by remember { mutableStateOf(false) }
+        var capturedCode by remember { mutableStateOf<String?>(null) }
+        var lastUrl by remember { mutableStateOf("") }
 
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.TopCenter
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(color = MaterialTheme.colorScheme.surface)
-            ) {
+        // FIX: Code immer wieder in den Holder schreiben!
+        // Wenn irgendwas den Holder leert, schreiben wir ihn sofort wieder rein!
+        LaunchedEffect(codeCaptured, capturedCode) {
+            while (codeCaptured && capturedCode != null) {
+                MicrosoftAuthCodeHolder.authCode = capturedCode
+                Log.d("WebViewDebug", "Holder re-asserted, len=${capturedCode?.length}")
+                delay(500)
+            }
+        }
+
+        fun handleUrl(url: String?): Boolean {
+            if (url == null) return false
+            lastUrl = url
+            Log.d("WebViewDebug", "URL: $url")
+            if (!isMicrosoftRedirectUrl(url)) return false
+            val code = parseAuthCode(url)
+            val err = parseAuthError(url)
+            Log.d("WebViewDebug", "Redirect! codeLen=${code?.length} err=$err")
+            if (code != null) {
+                capturedCode = code
+                MicrosoftAuthCodeHolder.authCode = code
+                codeCaptured = true
+                return true
+            }
+            if (err != null) {
+                MicrosoftAuthCodeHolder.authError = err
+                codeCaptured = true
+                return true
+            }
+            return false
+        }
+
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+            Column(modifier = Modifier.fillMaxSize().background(color = MaterialTheme.colorScheme.surface)) {
                 AnimatedVisibility(visible = isWebLoading && !codeCaptured) {
-                    LinearProgressIndicator(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)
-                    )
+                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp))
                 }
                 AnimatedVisibility(visible = webUrl.isNotEmptyOrBlank() && !codeCaptured) {
                     MarqueeText(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)
-                            .clickable(enabled = urlAvailable) {
-                                eventViewModel.sendEvent(EventViewModel.Event.OpenLink(webUrl))
-                            },
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).clickable(enabled = urlAvailable) {
+                            eventViewModel.sendEvent(EventViewModel.Event.OpenLink(webUrl))
+                        },
                         text = webUrl,
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
-
-                // WICHTIG: WebView NIE entfernen wenn Code da ist!
-                // Nur darüber ein Overlay legen. Sonst wird die WebView
-                // zerstört und der Login bricht ab!
                 Box(modifier = Modifier.fillMaxSize()) {
                     AndroidView(
                         modifier = Modifier.fillMaxSize(),
@@ -163,41 +181,23 @@ fun WebViewScreen(
                                 webViewClient = object : WebViewClient() {
                                     override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                                         val url = request?.url?.toString()
-                                        if (checkMicrosoftRedirect(url) != null) {
-                                            codeCaptured = true
-                                            // NICHT zurück, NICHT about:blank!
-                                            // Nur stoppen. Der Launcher macht den Rest alleine!
-                                            view?.stopLoading()
-                                            return true
-                                        }
+                                        if (handleUrl(url)) { view?.stopLoading(); return true }
                                         return false
                                     }
                                     override fun doUpdateVisitedHistory(view: WebView?, url: String?, isReload: Boolean) {
                                         super.doUpdateVisitedHistory(view, url, isReload)
-                                        if (checkMicrosoftRedirect(url) != null) {
-                                            codeCaptured = true
-                                            view?.stopLoading()
-                                            return
-                                        }
+                                        if (handleUrl(url)) { view?.stopLoading(); return }
                                         if (url != null && !codeCaptured) webUrl = url
                                     }
                                     override fun onPageFinished(view: WebView?, url: String?) {
                                         super.onPageFinished(view, url)
-                                        if (checkMicrosoftRedirect(url) != null) {
-                                            codeCaptured = true
-                                            view?.stopLoading()
-                                            return
-                                        }
+                                        if (handleUrl(url)) { view?.stopLoading(); return }
                                         webUrl = url ?: ""
                                         isWebLoading = false
                                     }
                                     override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
                                         super.onPageStarted(view, url, favicon)
-                                        if (checkMicrosoftRedirect(url) != null) {
-                                            codeCaptured = true
-                                            view?.stopLoading()
-                                            return
-                                        }
+                                        if (handleUrl(url)) { view?.stopLoading(); return }
                                         webUrl = url ?: ""
                                         isWebLoading = true
                                     }
@@ -218,17 +218,12 @@ fun WebViewScreen(
                         },
                         update = { }
                     )
-
-                    // Overlay NUR als Anzeige, WebView bleibt darunter!
                     if (codeCaptured) {
-                        Box(
-                            modifier = Modifier.fillMaxSize()
-                                .background(MaterialTheme.colorScheme.surface),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface), contentAlignment = Alignment.Center) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(16.dp)) {
                                 Text(text = "Login erfolgreich!", style = MaterialTheme.typography.titleLarge)
                                 Text(text = "Konto wird hinzugefügt...", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 8.dp))
+                                Text(text = "Code-Länge: ${capturedCode?.length ?: 0}", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
                                 Text(text = "Bitte NICHT zurück drücken!", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
                                 Text(text = "Der Launcher geht alleine zurück.", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
                             }
