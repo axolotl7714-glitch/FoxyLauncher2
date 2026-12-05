@@ -8,7 +8,6 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import androidx.activity.ComponentActivity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -107,14 +106,13 @@ fun WebViewScreen(
         val webViewHolder = remember { mutableStateOf<WebView?>(null) }
         var codeCaptured by remember { mutableStateOf(false) }
 
+        // FIX: Code da -> WebView stoppen, ABER NICHT automatisch zurück!
+        // Der Launcher braucht 3-5 Sek um das Konto im Hintergrund zu speichern.
+        // Wenn wir zu früh zurück drücken, denkt er "abgebrochen"!
         LaunchedEffect(codeCaptured) {
             if (codeCaptured) {
                 webViewHolder.value?.stopLoading()
                 isWebLoading = false
-                kotlinx.coroutines.delay(800)
-                try {
-                    (context as? ComponentActivity)?.onBackPressedDispatcher?.onBackPressed()
-                } catch (e: Exception) {}
             }
         }
 
@@ -133,8 +131,13 @@ fun WebViewScreen(
                     )
                 }
                 if (codeCaptured) {
+                    // Statt weißem Bild: Anleitung zeigen!
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text(text = "Login erfolgreich! Einen Moment...", style = MaterialTheme.typography.bodyLarge)
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(text = "Login erfolgreich!", style = MaterialTheme.typography.titleLarge)
+                            Text(text = "Bitte 5 Sekunden warten...", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 8.dp))
+                            Text(text = "Dann oben links auf ← drücken", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
+                        }
                     }
                 } else {
                     AnimatedVisibility(visible = webUrl.isNotEmptyOrBlank()) {
