@@ -69,9 +69,7 @@ private fun isMicrosoftRedirectUrl(url: String): Boolean {
 
 private fun parseAuthCode(url: String): String? {
     try {
-        // 1. Query ?code=
         var code = Uri.parse(url).getQueryParameter("code")
-        // 2. Fragment #code=
         if (code == null) {
             val frag = Uri.parse(url).fragment
             if (frag != null) {
@@ -80,7 +78,6 @@ private fun parseAuthCode(url: String): String? {
                 }
             }
         }
-        // 3. Regex als Fallback, nur echtes ? & # code=, NICHT code_challenge!
         if (code == null) {
             code = Regex("[?&#]code=([^&#]+)").find(url)?.groupValues?.get(1)
         }
@@ -127,8 +124,6 @@ fun WebViewScreen(
         var capturedCode by remember { mutableStateOf<String?>(null) }
         var lastUrl by remember { mutableStateOf("") }
 
-        // FIX: Code immer wieder in den Holder schreiben!
-        // Wenn irgendwas den Holder leert, schreiben wir ihn sofort wieder rein!
         LaunchedEffect(codeCaptured, capturedCode) {
             while (codeCaptured && capturedCode != null) {
                 MicrosoftAuthCodeHolder.authCode = capturedCode
