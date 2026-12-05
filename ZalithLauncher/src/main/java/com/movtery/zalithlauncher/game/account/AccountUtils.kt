@@ -1,21 +1,3 @@
-/*
- * Zalith Launcher 2
- * Copyright (C) 2025-2026 MovTery <movtery228@qq.com> and contributors
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/gpl-3.0.txt>.
- */
-
 package com.movtery.zalithlauncher.game.account
 
 import android.content.Context
@@ -45,12 +27,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import okhttp3.Request
 import okhttp3.Response
 import org.json.JSONObject
 import java.util.*
 
-// Wird von WebViewScreen gesetzt, sobald Microsoft zurückleitet
 object MicrosoftAuthCodeHolder {
     @Volatile var authCode: String? = null
     @Volatile var authError: String? = null
@@ -114,17 +96,18 @@ fun microsoftLogin(
             task.updateProgress(-1f)
             task.updateMessage(androidText(R.string.account_microsoft_fetch_device_code))
 
-            // 1. Alten Code leeren + Auth-URL bauen
             MicrosoftAuthCodeHolder.clear()
             val authUrl = buildFoxyMicrosoftAuthUrl()
             Logger.debug(TAG, "Auth URL: $authUrl")
 
-            // 2. IMMER internen WebView benutzen, sonst kann der Code nicht abgefangen werden
             withContext(Dispatchers.Main) {
                 toWeb(authUrl)
             }
 
-            // 3. Auf Code aus WebView warten (max. 10 Minuten)
+            // Warten auf Code, max 10 Minuten
+            // FIX: NICHT mehr abbrechen wenn checkIfInWebScreen() mal false sagt!
+            // Das war der Bug: Der Check war falsch und hat den Login abgebrochen,
+            // obwohl du noch auf der Seite warst. Jetzt nur noch auf Timeout warten.
             task.updateProgress(-1f)
             task.updateMessage(androidText(R.string.account_microsoft_get_token, ""))
             var waited = 0
@@ -134,31 +117,22 @@ fun microsoftLogin(
                 code = MicrosoftAuthCodeHolder.authCode
                 error = MicrosoftAuthCodeHolder.authError
                 if (code != null || error != null) break
-                // User hat WebView verlassen -> abbrechen
-                if (!checkIfInWebScreen()) {
-                    Logger.debug(TAG, "User left the web page during login")
-                    showToast(
-                        androidText(R.string.account_microsoft_exit_by_user),
-                        Toast.LENGTH_LONG
-                    )
-                    throw CancellationException("User left login page")
-                }
                 delay(500)
                 waited += 500
             }
             if (error != null) throw RuntimeException("Microsoft login failed: $error")
             val authCode = code ?: throw RuntimeException("Login timeout - no code received")
-            Logger.info(TAG, "Auth code received, exchanging for token")
+            Logger.info(TAG, "Auth code received, len=${authCode.length}, exchanging for token")
 
-            // 4. FIX: exchangeAuthorizationCode macht SCHON den ganzen Login!
-            // XBL + XSTS + Minecraft + Profil alles in einem!
-            // NICHT nochmal microsoftAuth aufrufen, sonst wird der Code 2x benutzt und Microsoft blockt!
-            val account = exchangeAuthorizationCode(authCode, coroutineContext)
+            // FIX: Mit 60s Timeout, sonst hängt er ewig bei "Konto wird hinzugefügt..."
+            val account = withTimeout(60_000) {
+                exchangeAuthorizationCode(authCode, coroutineContext)
+            }
+            Logger.info(TAG, "Token exchange OK: ${account.username}")
 
             backToMain()
             task.updateMessage(androidText(R.string.account_logging_in_saving))
             account.downloadYggdrasil()
-            // FIX: suspendSaveAccount statt saveAccount - warten bis wirklich gespeichert!
             AccountsManager.suspendSaveAccount(account)
             AccountsManager.markSessionValidated(account)
             Logger.info(TAG, "Microsoft account login successful: ${account.username}")
