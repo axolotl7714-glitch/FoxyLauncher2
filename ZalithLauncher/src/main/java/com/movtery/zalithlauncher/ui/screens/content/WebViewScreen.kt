@@ -21,7 +21,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,44 +42,66 @@ import com.movtery.zalithlauncher.utils.string.isNotEmptyOrBlank
 import com.movtery.zalithlauncher.viewmodel.EventViewModel
 import com.movtery.zalithlauncher.viewmodel.ScreenBackStackViewModel
 import org.apache.commons.io.FileUtils
-import java.net.URLDecoder
 
 fun NavBackStack<TitledNavKey>.navigateToWeb(webUrl: String) = this.navigateTo(
     screenKey = NormalNavKey.WebScreen(webUrl),
     useClassEquality = true
 )
 
+// NUR echte Microsoft Redirect-URLs abfangen!
+// Alles andere (Login-Seite, 2FA, code_challenge, etc.) IGNORIEREN!
+private fun isMicrosoftRedirectUrl(url: String): Boolean {
+    val lower = url.lowercase()
+    return when {
+        // Klassischer Desktop-Redirect von Microsoft
+        lower.contains("oauth20_desktop.srf") -> true
+        // Native Client Redirect
+        lower.contains("oauth2/nativeclient") -> true
+        // Localhost Redirect (wird oft benutzt)
+        lower.contains("localhost") -> true
+        lower.contains("127.0.0.1") -> true
+        // Custom Scheme, z.B. zalith://, msauth://, foxy://
+        lower.startsWith("zalith://") -> true
+        lower.startsWith("msauth://") -> true
+        lower.startsWith("foxy://") -> true
+        // Generisch: Redirect-URL, die NICHT die Authorize-Seite ist
+        // und einen code-Parameter hat
+        lower.contains("login.live.com") && lower.contains("code=") && !lower.contains("authorize") -> true
+        lower.contains("login.microsoftonline.com") && lower.contains("code=") && !lower.contains("authorize") -> true
+        else -> false
+    }
+}
+
 private fun checkMicrosoftRedirect(url: String?): String? {
     if (url == null) return null
-    if (!url.contains("code=") && !url.contains("error=")) return null
-    var authCode: String? = null
-    var authError: String? = null
+    // WICHTIG: Erst prüfen ob es überhaupt ein Redirect ist!
+    // Sonst fangen wir den falschen Code von der Login-Seite ab!
+    if (!isMicrosoftRedirectUrl(url)) return null
+
     try {
         val uri = Uri.parse(url)
-        authCode = uri.getQueryParameter("code")
-        authError = uri.getQueryParameter("error")
-        if (authCode == null && authError == null && uri.fragment != null) {
+        // NUR exakten Parameter "code" nehmen!
+        // NIEMALS substringAfter("code="), sonst erwischen wir code_challenge!
+        var authCode = uri.getQueryParameter("code")
+        var authError = uri.getQueryParameter("error")
+
+        // Code kann auch im Fragment stehen: #code=xxx
+        if (authCode == null && uri.fragment != null) {
             val fragUri = Uri.parse("https://x/?" + uri.fragment)
             authCode = fragUri.getQueryParameter("code")
-            authError = fragUri.getQueryParameter("error")
+            if (authError == null) authError = fragUri.getQueryParameter("error")
         }
-        if (authCode == null && url.contains("code=")) {
-            var raw = url.substringAfter("code=").substringBefore("&").substringBefore("#")
-            if (raw.isNotEmpty()) {
-                authCode = try { URLDecoder.decode(raw, "UTF-8") } catch (e: Exception) { raw }
-            }
+
+        if (!authCode.isNullOrEmpty()) {
+            MicrosoftAuthCodeHolder.authCode = authCode
+            return authCode
         }
-        if (authError == null && url.contains("error=")) {
-            authError = url.substringAfter("error=").substringBefore("&").substringBefore("#")
+        if (!authError.isNullOrEmpty()) {
+            MicrosoftAuthCodeHolder.authError = authError
+            return "ERROR:$authError"
         }
-    } catch (e: Exception) { return null }
-    if (!authCode.isNullOrEmpty()) {
-        MicrosoftAuthCodeHolder.authCode = authCode
-        return authCode
-    }
-    if (!authError.isNullOrEmpty()) {
-        MicrosoftAuthCodeHolder.authError = authError
-        return "ERROR:$authError"
+    } catch (e: Exception) {
+        return null
     }
     return null
 }
@@ -106,16 +127,6 @@ fun WebViewScreen(
         val webViewHolder = remember { mutableStateOf<WebView?>(null) }
         var codeCaptured by remember { mutableStateOf(false) }
 
-        // FIX: Code da -> WebView stoppen, ABER NICHT automatisch zurück!
-        // Der Launcher braucht 3-5 Sek um das Konto im Hintergrund zu speichern.
-        // Wenn wir zu früh zurück drücken, denkt er "abgebrochen"!
-        LaunchedEffect(codeCaptured) {
-            if (codeCaptured) {
-                webViewHolder.value?.stopLoading()
-                isWebLoading = false
-            }
-        }
-
         Box(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.TopCenter
@@ -130,26 +141,21 @@ fun WebViewScreen(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)
                     )
                 }
-                if (codeCaptured) {
-                    // Statt weißem Bild: Anleitung zeigen!
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(text = "Login erfolgreich!", style = MaterialTheme.typography.titleLarge)
-                            Text(text = "Bitte 5 Sekunden warten...", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 8.dp))
-                            Text(text = "Dann oben links auf ← drücken", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
-                        }
-                    }
-                } else {
-                    AnimatedVisibility(visible = webUrl.isNotEmptyOrBlank()) {
-                        MarqueeText(
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)
-                                .clickable(enabled = urlAvailable) {
-                                    eventViewModel.sendEvent(EventViewModel.Event.OpenLink(webUrl))
-                                },
-                            text = webUrl,
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                    }
+                AnimatedVisibility(visible = webUrl.isNotEmptyOrBlank() && !codeCaptured) {
+                    MarqueeText(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)
+                            .clickable(enabled = urlAvailable) {
+                                eventViewModel.sendEvent(EventViewModel.Event.OpenLink(webUrl))
+                            },
+                        text = webUrl,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+
+                // WICHTIG: WebView NIE entfernen wenn Code da ist!
+                // Nur darüber ein Overlay legen. Sonst wird die WebView
+                // zerstört und der Login bricht ab!
+                Box(modifier = Modifier.fillMaxSize()) {
                     AndroidView(
                         modifier = Modifier.fillMaxSize(),
                         factory = {
@@ -159,6 +165,8 @@ fun WebViewScreen(
                                         val url = request?.url?.toString()
                                         if (checkMicrosoftRedirect(url) != null) {
                                             codeCaptured = true
+                                            // NICHT zurück, NICHT about:blank!
+                                            // Nur stoppen. Der Launcher macht den Rest alleine!
                                             view?.stopLoading()
                                             return true
                                         }
@@ -169,6 +177,7 @@ fun WebViewScreen(
                                         if (checkMicrosoftRedirect(url) != null) {
                                             codeCaptured = true
                                             view?.stopLoading()
+                                            return
                                         }
                                         if (url != null && !codeCaptured) webUrl = url
                                     }
@@ -209,6 +218,22 @@ fun WebViewScreen(
                         },
                         update = { }
                     )
+
+                    // Overlay NUR als Anzeige, WebView bleibt darunter!
+                    if (codeCaptured) {
+                        Box(
+                            modifier = Modifier.fillMaxSize()
+                                .background(MaterialTheme.colorScheme.surface),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(text = "Login erfolgreich!", style = MaterialTheme.typography.titleLarge)
+                                Text(text = "Konto wird hinzugefügt...", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 8.dp))
+                                Text(text = "Bitte NICHT zurück drücken!", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
+                                Text(text = "Der Launcher geht alleine zurück.", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
+                            }
+                        }
+                    }
                 }
             }
             DisposableEffect(Unit) {
