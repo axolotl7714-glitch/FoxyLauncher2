@@ -78,7 +78,7 @@ suspend fun exchangeAuthorizationCode(
                 append("client_id", FOXY_CLIENT_ID)
                 append("code", code)
                 append("grant_type", "authorization_code")
-                append("redirect_url", FOXY_REDIRECT_URI)
+                append("redirect_uri", FOXY_REDIRECT_URI) // FIX: war redirect_url!
                 append("scope", FOXY_SCOPE)
             },
             context = context
@@ -130,7 +130,7 @@ private suspend fun refreshAccessToken(refreshToken: String, update: (AsyncStatu
                     append("client_id", FOXY_CLIENT_ID)
                     append("refresh_token", refreshToken)
                     append("grant_type", "refresh_token")
-                    append("redirect_url", FOXY_REDIRECT_URI)
+                    append("redirect_uri", FOXY_REDIRECT_URI) // FIX: war redirect_url!
                     append("scope", FOXY_SCOPE)
                 },
             )
