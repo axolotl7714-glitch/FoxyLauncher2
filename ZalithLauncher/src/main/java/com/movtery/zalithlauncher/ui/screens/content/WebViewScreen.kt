@@ -1,7 +1,6 @@
 package com.movtery.zalithlauncher.ui.screens.content
 
 import android.annotation.SuppressLint
-import android.app.Activity
 import android.graphics.Bitmap
 import android.net.Uri
 import android.webkit.CookieManager
@@ -9,6 +8,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.activity.ComponentActivity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -107,15 +107,13 @@ fun WebViewScreen(
         val webViewHolder = remember { mutableStateOf<WebView?>(null) }
         var codeCaptured by remember { mutableStateOf(false) }
 
-        // FIX: Wenn Code da -> Stoppen + 1 Sekunde warten + AUTOMATISCH ZURÜCK!
         LaunchedEffect(codeCaptured) {
             if (codeCaptured) {
                 webViewHolder.value?.stopLoading()
                 isWebLoading = false
                 kotlinx.coroutines.delay(800)
-                // Das ist wie wenn du auf den Zurück-Pfeil oben links drückst!
                 try {
-                    (context as? Activity)?.onBackPressedDispatcher?.onBackPressed()
+                    (context as? ComponentActivity)?.onBackPressedDispatcher?.onBackPressed()
                 } catch (e: Exception) {}
             }
         }
@@ -134,7 +132,6 @@ fun WebViewScreen(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)
                     )
                 }
-                // Wenn Code da, zeigen wir statt weißem Bild "Login erfolgreich!"
                 if (codeCaptured) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text(text = "Login erfolgreich! Einen Moment...", style = MaterialTheme.typography.bodyLarge)
