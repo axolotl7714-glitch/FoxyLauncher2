@@ -60,338 +60,367 @@
     <string name="generic_view">View</string>
     <string name="generic_plugin">Plugin</string>
     <string name="generic_help">Help</string>
-    <!-- Title of the version list page -->
     <string name="page_title_version_list">Version List</string>
-    <!-- Title of the manage versions page -->
     <string name="page_title_version_manage">Manage Versions</string>
-    <!-- Title of the account list page -->
     <string name="page_title_account_list">Account List</string>
-    <!-- Title of the file and folder picker screen -->
     <string name="page_title_select_files">Select Path</string>
-    <!-- Header of the in-app file browser shown when opening a game folder -->
     <string name="files_browse_folder">Browse Folder</string>
-    <!-- Title of the progress dialog shown while files are being imported -->
     <string name="files_importing">Importing Files</string>
-    <!-- Confirmation text when deleting a file in the file browser; %s is the file name -->
     <string name="files_delete_file">Are you sure you want to delete %s?</string>
-    <!-- Unit suffix of the log retention days slider in launcher settings -->
     <string name="unit_day">day</string>
-    <!-- Date and time format pattern used for timestamps; letters like MMM are format symbols -->
     <string name="date_format">MMM d, yyyy, h:mm:ss a</string>
-    <!-- Playtime shown in the save info dialog; the three %s are the day, hour and minute counts -->
     <string name="duration_format">%s Days %s Hours %s Minutes</string>
-    <!-- Relative time label used across the UI, such as for last played times -->
     <string name="just_now">just now</string>
-    <!-- Relative time label used across the UI; %d is the number of minutes -->
     <string name="minutes_ago">%d minutes ago</string>
-    <!-- Relative time label used across the UI; %d is the number of hours -->
     <string name="hours_ago">%d hours ago</string>
-    <!-- Relative time label used across the UI; %d is the number of days -->
     <string name="days_ago">%d days ago</string>
-    <!-- Relative time label used across the UI; %d is the number of months -->
     <string name="months_ago">%d months ago</string>
-    <!-- Relative time label used across the UI; %d is the number of years -->
     <string name="years_ago">%d years ago</string>
-    <!-- Title of the sort menu in manager screens, download search and the file browser -->
     <string name="sort_by">Sort By</string>
-    <!-- Option in the sort menu of manager screens -->
     <string name="sort_by_name">Sort by Name</string>
-    <!-- Option in the sort menu of manager screens -->
     <string name="sort_by_file_name">Sort by File Name</string>
-    <!-- Option in the sort menu of manager screens -->
     <string name="sort_by_last_modified">Sort by Last Modified</string>
-    <!-- Option in the sort menu of manager screens -->
     <string name="sort_by_last_played">Sort by Last Played</string>
-    <!-- Warning card shown on the home screen in test builds; %s is the launcher name -->
     <string name="launcher_version_debug_warning">You are using FoxyLauncher2! This is an early Foxy version made by fans. If you find bugs, report them on GitHub!</string>
-    <!-- Caption on the test build warning card explaining it cannot be dismissed -->
     <string name="launcher_version_debug_warning_cant_close">This warning cannot be dismissed</string>
-    <!-- Option of the theme color setting in launcher settings -->
     <string name="theme_color_dynamic">Dynamic (Android 12+)</string>
-    <!-- Option of the theme color setting in launcher settings -->
     <string name="theme_color_embermire">Foxy Orange</string>
-    <!-- Option of the theme color setting in launcher settings -->
     <string name="theme_color_velvet_rose">Foxy Rose</string>
-    <!-- Option of the theme color setting in launcher settings -->
     <string name="theme_color_mistwave">Foxy Night</string>
-    <!-- Option of the theme color setting in launcher settings -->
     <string name="theme_color_glacier">Foxy Ice</string>
-    <!-- Option of the theme color setting in launcher settings -->
     <string name="theme_color_verdant_field">Verdant Twilight</string>
-    <!-- Option of the theme color setting in launcher settings -->
     <string name="theme_color_urban_ash">Urban Ash</string>
-    <!-- Option of the theme color setting in launcher settings -->
     <string name="theme_color_verdant_dawn">Silent Forest Dawn</string>
-    <!-- Title of the color picker dialog -->
     <string name="theme_color_picker_title">Color Picker</string>
-    <!-- Button in the color picker dialog to edit the color as a hex code -->
     <string name="theme_color_picker_edit_hex">Edit Hex</string>
-    <!-- Error shown in the color picker when the entered hex code is invalid -->
     <string name="theme_color_picker_edit_hex_invalid">Invalid Hex</string>
-    <!-- Title on the crash screen when the launcher itself crashed; %s is the launcher name -->
     <string name="crash_launcher_title">%s has encountered a fatal error</string>
-    <!-- Body text on the launcher crash screen shown above the error details -->
     <string name="crash_launcher_message">The application crashed unexpectedly. The error details below will help developers improve the app.</string>
-    <!-- Shown on the crash screen when the game JVM exited; %d is the exit code -->
     <string name="crash_exit_message">JVM exited with code %d.</string>
-    <!-- Shown on the crash screen when the game JVM aborted; %d is the fatal signal number -->
     <string name="crash_singnal_message">JVM aborted due to fatal signal %d.</string>
-    <!-- Note on the game crash screen telling the user to check and share the log file -->
     <string name="crash_exit_note">For details on the cause, please check the log file. If you are unable to resolve the issue yourself, please send the log file to someone who can analyze it. They may be able to help you diagnose and fix the problem. Please do not take a screenshot of the current screen, as screenshots may not provide sufficient information to resolve the issue.</string>
-    <!-- Label on the crash screen; %s is the crash type, launcher or game -->
     <string name="crash_type">Crash Type: %s</string>
-    <!-- Crash type name shown on the crash screen -->
     <string name="crash_type_launcher">Launcher Crash</string>
-    <!-- Crash type name shown on the crash screen -->
     <string name="crash_type_game">Game Crash</string>
-    <!-- Button on the crash screen to share the logs -->
     <string name="crash_share_logs">Share Logs</string>
-    <!-- Button on the crash screen to restart the launcher -->
     <string name="crash_restart">Restart</string>
-    <!-- Button on the crash screen to exit the launcher -->
     <string name="crash_exit">Exit</string>
-    <!-- Button on the crash screen to upload the logs and share a link -->
     <string name="crash_link_share_button">Share Link</string>
-    <!-- Explanation in the share link dialog on the crash screen -->
     <string name="crash_link_share_tip">The launcher will upload game logs to a public platform. You will receive a link that can be conveniently shared with others for diagnosis.</string>
-    <!-- Progress text while the logs are being uploaded; %s is the upload host -->
     <string name="crash_link_share_uploading">Uploading logs to %s</string>
-    <!-- Title of the dialog shown when uploading the logs failed -->
     <string name="crash_link_share_failed">Upload Failed</string>
-    <!-- Message in the upload failed dialog when no link is returned -->
     <string name="crash_link_share_failed_link_not_found">No available link found. Please try again later.</string>
-    <!-- Title of the system dialog shown when the launcher fails to start -->
     <string name="crash_launch_crash_title">App Launch Failed</string>
-    <!-- Message of the dialog shown when the launcher fails to start -->
     <string name="crash_launch_crash_message">The launcher encountered a serious problem and crashed during startup</string>
-    <!-- Error message shown when importing an image, such as a skin or icon, fails -->
     <string name="error_import_image">An error occurred while importing the image</string>
-    <!-- Error message shown when importing a file fails -->
     <string name="error_import_file">An error occurred while importing the file</string>
-    <!-- Error message shown when a directory cannot be created; %s is the path -->
     <string name="error_create_dir">Failed to create directory: %s</string>
-    <!-- Network error shown when a request times out -->
     <string name="error_timeout">Request timed out</string>
-    <!-- Network error shown when the device has no network connection -->
     <string name="error_network_unreachable">Network unavailable</string>
-    <!-- Network error shown when connecting to a server fails -->
     <string name="error_connection_failed">Failed to connect to server</string>
-    <!-- Error shown when a downloaded response cannot be parsed -->
     <string name="error_parse_failed">Failed to parse data</string>
-    <!-- Error message for HTTP 400 responses; %s is the status code -->
     <string name="error_bad_request">(%s) The server could not understand the request</string>
-    <!-- Error message for HTTP 401 responses; %s is the status code -->
     <string name="error_unauthorized">(%s) Please check your credentials and try again</string>
-    <!-- Error message for HTTP 403 responses; %s is the status code -->
     <string name="error_forbidden">(%s) You do not have permission to access this resource</string>
-    <!-- Error message for HTTP 404 responses; %s is the status code -->
     <string name="error_notfound">(%s) The requested resource could not be found</string>
-    <!-- Error message for HTTP 406 responses; %s is the status code -->
     <string name="error_not_acceptable">(%s) Not Acceptable</string>
-    <!-- Error message for HTTP 408 responses; %s is the status code -->
     <string name="error_request_timeout">(%s) The server timed out waiting for the request</string>
-    <!-- Error message for HTTP 409 responses; %s is the status code -->
     <string name="error_conflict">(%s) The request conflicts with the current state</string>
-    <!-- Error message for HTTP 410 responses; %s is the status code -->
     <string name="error_gone">(%s) The requested resource is no longer available</string>
-    <!-- Error message for HTTP 429 responses; %s is the status code -->
     <string name="error_too_many_requests">(%s) Please try again later</string>
-    <!-- Error message for HTTP 500 responses; %s is the status code -->
     <string name="error_internal_server_error">(%s) The server encountered an unexpected condition</string>
-    <!-- Error message for HTTP 502 responses; %s is the status code -->
     <string name="error_bad_gateway">(%s) The server received an invalid response from an upstream server</string>
-    <!-- Error message for HTTP 503 responses; %s is the status code -->
     <string name="error_service_unavailable">(%s) The server is temporarily unable to handle the request</string>
-    <!-- Error message for HTTP 504 responses; %s is the status code -->
     <string name="error_gateway_timeout">(%s) The server did not receive a timely response</string>
-    <!-- Subtitle shown below the animated welcome title -->
     <string name="welcome_screen_subtitle">Welcome to FoxyLauncher2 - Play Minecraft your way! 🦊</string>
-    <!-- First welcome introduction paragraph; %1$s is the launcher name -->
     <string name="welcome_screen_intro_primary">Welcome to %1$s, a third-party Minecraft: Java Edition launcher designed for Android devices.</string>
-    <!-- Second introduction paragraph describing the PojavLauncher core -->
     <string name="welcome_screen_intro_core">Powered by PojavLauncher, it provides a modern game launch and management experience.</string>
-    <!-- Heading of the agreement links on the welcome screen -->
     <string name="welcome_screen_agreement_title">User Agreements</string>
-    <!-- Checkbox label for explicitly accepting the displayed agreements -->
     <string name="welcome_screen_agreement_confirmation">I have read and agree to the documents above.</string>
-    <!-- Message shown when an agreement document cannot be loaded -->
     <string name="agreement_content_unavailable">This document is unavailable.</string>
-    <!-- Title of the native dialog shown to returning users when the agreements change -->
     <string name="agreement_update_title">Agreements Updated</string>
-    <!-- Message asking returning users to review and accept the updated agreements -->
     <string name="agreement_update_message">The User Agreement or Privacy Policy has been updated. Please review and accept both documents again before continuing.</string>
-    <!-- Button acknowledging the notice and continuing past the welcome screen -->
     <string name="welcome_screen_start">Get Started</string>
-    <!-- Description on the first run screen explaining bundled files must be extracted -->
     <string name="splash_screen_unpack_desc">The launcher needs to install these files to ensure Minecraft runs properly. They are included in the app and must be extracted first. Click the button below to start extraction and update.</string>
-    <!-- Status text on the first run screen while the files are being extracted -->
     <string name="splash_screen_installing">The launcher is extracting these files. Once done, it will automatically enter the main screen. Please wait patiently.</string>
-    <!-- Button on the first run screen to start extracting and installing -->
     <string name="splash_screen_agree">Install</string>
-    <!-- Title on the architecture mismatch screen shown when the APK arch does not match the device -->
     <string name="splash_arch_mismatch_title">It seems you have installed the wrong version!</string>
-    <!-- Text on the architecture mismatch screen showing the build architecture of the installed APK -->
     <string name="splash_arch_mismatch_package_arch">The installed launcher is built for: %s</string>
-    <!-- Text on the architecture mismatch screen showing the device architecture -->
     <string name="splash_arch_mismatch_device_arch">Your device architecture: %s</string>
-    <!-- Text on the architecture mismatch screen: bundled runtimes cannot launch the game -->
     <string name="splash_arch_mismatch_desc1">The runtimes bundled in the APK do not match your device and cannot be used to launch the game.</string>
-    <!-- Text on the architecture mismatch screen telling users to download the matching APK -->
     <string name="splash_arch_mismatch_desc2">Please download the APK for %s devices from the official channel and install it over the existing one.</string>
-    <!-- Footer note on the architecture mismatch screen about the source of the arch info -->
     <string name="splash_arch_mismatch_footer">Architecture info comes from the APK build configuration and the system result, for reference only.</string>
-    <!-- Title of the dialog asking the user to grant notification permission -->
     <string name="notification_title">Check Notification Permission</string>
-    <!-- Confirm button in the notification permission dialog -->
     <string name="notification_request">Request Permission</string>
-    <!-- Dialog text asking for notification permission so game installs can run in the foreground -->
     <string name="notification_data_jvm_service_message">To ensure a smooth installation, the launcher needs to run the installer in the foreground. We\'ll try to start a foreground service to maintain stability, but this requires notification permissions. Could you help us enable notification permissions? This will help prevent installation interruptions!</string>
-    <!-- Notification channel name of the foreground installation service -->
     <string name="notification_data_jvm_service_name">Foreground Installation Service</string>
-    <!-- Notification title shown while a game is being installed -->
     <string name="notification_data_jvm_service_running">Installing game via foreground service</string>
-    <!-- Dialog on the multiplayer screen explaining why notification permission is needed -->
     <string name="notification_data_terracotta_message">During multiplayer sessions, the launcher uses a foreground service to display the current connection status, so notification permission is required.</string>
-    <!-- Notification title and channel name of the service keeping the game running -->
     <string name="notification_jvm_running_name">JVM Keep-Alive Service</string>
-    <!-- Notification channel name of the task keep-alive service -->
     <string name="notification_task_service_name">Task Keep-Alive Service</string>
-    <!-- Notification text shown while background tasks are running -->
     <string name="notification_task_service_running">Tasks are running in the background. Please keep the launcher running.</string>
-    <!-- Title of the microphone input check dialog -->
     <string name="microphone_check_title">Check Microphone Input</string>
-    <!-- Live input level shown in the microphone check dialog; %d is the volume -->
     <string name="microphone_check_volume">Volume: %d</string>
-    <!-- Toast in the microphone check dialog when permission is missing -->
     <string name="microphone_check_no_permissions">Microphone Permission Not Granted to Launcher</string>
-    <!-- Description of the bundled Java 8 runtime in the first run extraction list -->
     <string name="unpack_screen_jre8">Java 8 Environment (required for Minecraft 1.16 and below)</string>
-    <!-- Description of the bundled Java 17 runtime in the first run extraction list -->
     <string name="unpack_screen_jre17">Java 17 Environment (required for Minecraft 1.17+)</string>
-    <!-- Description of the bundled Java 21 runtime in the first run extraction list -->
     <string name="unpack_screen_jre21">Java 21 Environment (required for Minecraft 1.20.5+)</string>
-    <!-- Description of the bundled Java 25 runtime in the first run extraction list -->
     <string name="unpack_screen_jre25">Java 25 Environment (required for Minecraft 26.1+)</string>
-    <!-- Description of authlib-injector in the first run extraction list -->
     <string name="unpack_screen_authlib_injector">Modifies authlib at runtime to enable external logins</string>
-    <!-- Description of Caciocavallo in the first run extraction list -->
     <string name="unpack_screen_cacio">Portable GUI backend for OpenJDK</string>
-    <!-- Description of LWJGL in the first run extraction list -->
     <string name="unpack_screen_lwjgl">Lightweight Java Game Library (required by Minecraft)</string>
-    <!-- Description of the launcher components in the first run extraction list -->
     <string name="unpack_screen_launcher">Essential launcher components</string>
-    <!-- Description of JNA in the first run extraction list -->
     <string name="unpack_screen_jna">Enables Minecraft to directly call low-level OS functions</string>
-    <!-- Launch button on the home screen; also the title of the final launch step -->
     <string name="main_launch_game">Launch</string>
-    <!-- Title of the launch step that scans the installed mods -->
     <string name="launch_check_environment">Checking game environment</string>
-    <!-- Title of the side panel listing running download and install tasks -->
     <string name="main_task_menu">Task Menu</string>
-    <!-- Category on the download page that opens the game version downloads -->
     <string name="download_category_game">Game</string>
-    <!-- Category on the download page for modpacks; also used as a filter label -->
     <string name="download_category_modpack">Modpack</string>
-    <!-- Category on the download page for mods; also used as a filter label -->
     <string name="download_category_mod">Mod</string>
-    <!-- Category on the download page for resource packs; also used as a filter label -->
     <string name="download_category_resource_pack">Resource Pack</string>
-    <!-- Category on the download page for world saves; also used as a filter label -->
     <string name="download_category_saves">Saves</string>
-    <!-- Category on the download page for shader packs; also used as a filter label -->
     <string name="download_category_shaders">Shader Pack</string>
-    <!-- Category on the download page for searching content by project ID -->
     <string name="download_category_by_id">Search by ID</string>
-    <!-- Category on the download page that opens the favorites page -->
     <string name="download_category_favorites">Favorites</string>
-    <!-- Error on the game version selection screen; %s is the error detail, tap to retry -->
     <string name="download_game_failed_to_get_versions">Failed to get version: %s. Tap to retry.</string>
-    <!-- Toggleable filter chip on the game version selection screen for release versions -->
     <string name="download_game_type_release">Release</string>
-    <!-- Toggleable filter chip on the game version selection screen for snapshot versions -->
     <string name="download_game_type_snapshot">Snapshot</string>
-    <!-- Toggleable filter chip on the game version selection screen for April Fools versions -->
     <string name="download_game_type_april_fools">April Fools</string>
-    <!-- Toggleable filter chip on the game version selection screen for old versions -->
     <string name="download_game_type_old">Old Version</string>
-    <!-- Subsection label for Alpha versions on the game version selection screen -->
     <string name="download_game_type_old_alpha">Alpha</string>
-    <!-- Subsection label for Beta versions on the game version selection screen -->
     <string name="download_game_type_old_beta">Beta</string>
-    <!-- Hint of the version name input field when installing a game version -->
     <string name="download_game_version_name">Version Name</string>
-    <!-- Error shown when a mod loader version list fails to load; %s is the error -->
     <string name="download_game_addon_list_load_error">Failed to load list: %s</string>
-    <!-- Status label meaning this mod loader is available for the chosen game version -->
     <string name="download_game_addon_available">Available</string>
-    <!-- Status label meaning this mod loader is unavailable for the chosen game version -->
     <string name="download_game_addon_unavailable">Unavailable</string>
-    <!-- Status label in the mod loader list; %s is the list of incompatible game versions -->
     <string name="download_game_addon_incompatible_with">Incompatible with %s</string>
-    <!-- Status label for OptiFine versions; %s is the compatible Forge version -->
     <string name="download_game_addon_compatible_with">Compatible with %s</string>
-    <!-- Message asking the user to pick a version first; %s is the mod loader name -->
     <string name="download_game_addon_request_addon">Please select the %s version first</string>
-    <!-- Channel tag for stable OptiFine and NeoForge versions in the mod loader list -->
     <string name="download_game_addon_release">Release</string>
-    <!-- Channel tag for OptiFine preview versions in the mod loader list -->
     <string name="download_game_addon_preview">Preview</string>
-    <!-- Channel tag for stable Fabric-like versions in the mod loader list -->
     <string name="download_game_addon_stable">Stable</string>
-    <!-- Channel tag for beta NeoForge and unstable Fabric-like versions in the loader list -->
     <string name="download_game_addon_debug">Debug</string>
-    <!-- Label marking the suggested Forge version; %s is the mod loader name -->
     <string name="download_game_addon_recommended">%s Recommended</string>
-    <!-- Label for Forge versions that cannot be installed automatically -->
     <string name="download_game_addon_not_installable">Not installable automatically</string>
-    <!-- Warning banner on the game download screen when a mod loader API is left unselected; %s is the API name -->
     <string name="download_game_addon_warning_api">%s is not selected. Without installing it, most mods will not work!</string>
-    <!-- Title of the task dialog shown while a game is being installed -->
     <string name="download_game_install_title">Installing Game</string>
-    <!-- Task step in the game install dialog; %s is the Minecraft version being downloaded -->
     <string name="download_game_install_vanilla">Downloading Vanilla %s</string>
-    <!-- Task step in the install dialog; %1$s is the loader name, %2$s is its version -->
     <string name="download_game_install_base_download_file">Download %1$s %2$s main file</string>
-    <!-- Task step while installing a modpack; %s is the download platform name -->
     <string name="download_game_install_base_download_file2">Download %s main file</string>
-    <!-- Task step in the install dialog for installing a mod loader; %s is the loader name -->
     <string name="download_game_install_base_install">Install %s</string>
-    <!-- Task step shown while a loader installer runs in the foreground; %s is the loader name -->
     <string name="download_game_install_base_installing">Installing %s in the foreground</string>
-    <!-- Task step in the install dialog; %s is the OptiFine version -->
     <string name="download_game_install_optifine_fetch_download_url">Fetch download URL for OptiFine %s</string>
-    <!-- Error message in the installation failed dialog; %s is the OptiFine build number -->
     <string name="download_install_error_optifine_forge17_incompatible">This OptiFine (build %s) is incompatible with Forge 1.17+. OptiFine H1 Pre2 (20210924–190833) or newer is required.</string>
-    <!-- Task step analyzing the libraries of a Forge-like loader; %s is the loader name -->
     <string name="download_game_install_forgelike_analyse">Analyze libraries for %s</string>
-    <!-- Task step preparing the mapping file for a Forge-like loader; %s is the loader name -->
     <string name="download_game_install_forgelike_preparing_mapping_file">Preparing %s mapping file</string>
-    <!-- Task step in the game install dialog while game files are being installed -->
     <string name="download_game_install_game_files_progress">Install game files</string>
-    <!-- Install button in the mod and modpack download dialogs; also labels the install icon on the game download page -->
     <string name="download_install">Install</string>
-    <!-- Title of the dialog shown when a game or modpack installation fails -->
     <string name="download_install_error_title">Installation Failed</string>
-    <!-- Lead-in line of the installation failed dialog, shown above the error details -->
     <string name="download_install_error_message">An exception occurred during the installation of your game:</string>
-    <!-- Error message in the installation failed dialog when the OptiFine download link cannot be retrieved -->
     <string name="download_install_error_cant_fetch_optifine_download_url">Unable to retrieve the download link for the main OptiFine file</string>
-    <!-- Error message in the installation failed dialog; %s is the process exit code -->
     <string name="download_install_error_jvm_crash">An exception occurred during installation, exit code: %s</string>
-    <!-- Error message in the installation failed dialog when the device refuses to start the installer process -->
     <string name="download_install_error_process_start">The system refused to create the installation process. This is usually caused by insufficient memory or background restrictions on the device. Please close background apps and retry, or force-stop the launcher and reopen it.</string>
-    <!-- Error message in the installation failed dialog when some files could not be downloaded -->
     <string name="download_install_error_download_failed">Some files failed to download, possibly due to network issues.</string>
-    <!-- Title of the dialog shown after a successful installation -->
     <string name="download_install_success_title">Installation Successful</string>
-    <!-- Body text of the installation successful dialog -->
     <string name="download_install_success_message">Your game has been successfully installed!</string>
-    <!-- Task step that clears temporary cache files before or after an installation -->
     <string name="download_install_clear_temp">Clear cache files</string>
-    <!-- Task step shown while the launcher waits for the user to type a version name -->
     <string name="download_install_input_version_name">Waiting for user to enter version name</string>
-    <!-- Title of the dialog asking for the version name of the game being installed -->
     <string name="download_install_input_version_name_title">Enter the pre-installed version name</string>
-    <!-- Warning dialog text before downloading over mobile data, used for game, mod, and modpack downloads -->
     <string name="download_install_warning_mobile_data">You are using mobile data. Continuing the download will consume data.</string>
+    <string name="download_addon_filter_search_name">Search Name</string>
+    <string name="download_addon_filter_search_platform">Target Platform</string>
+    <string name="download_addon_filter_game_version">Game Version</string>
+    <string name="download_addon_filter_category">Category</string>
+    <string name="download_addon_filter_modloader">Mod Loader</string>
+    <string name="download_addon_filter_none">None Selected</string>
+    <string name="download_addon_filter_sort_by_relevant">Relevance</string>
+    <string name="download_addon_filter_sort_by_total_downloads">Total Downloads</string>
+    <string name="download_addon_filter_sort_by_popularity">Popularity</string>
+    <string name="download_addon_filter_sort_by_recently_created">Recently Created</string>
+    <string name="download_addon_filter_sort_by_recently_updated">Recently Updated</string>
+    <string name="favorite_add">Favorite</string>
+    <string name="favorite_added">Favorited</string>
+    <string name="favorites_empty">No favorites yet. Go search and favorite the resources you like!</string>
+    <string name="favorites_empty_filtered">No favorites match the current filters</string>
+    <string name="favorites_item_unavailable">Unavailable</string>
+    <string name="favorites_sort_follow_time">Follow Time</string>
+    <string name="favorites_sort_title">Project Name</string>
+    <string name="download_addon_result_previous_page">Previous Page</string>
+    <string name="download_addon_result_next_page">Next Page</string>
+    <string name="download_addon_failed_to_get_result">Failed to get search results: %s. Tap to retry.</string>
+    <string name="download_addon_failed_to_get_project">Failed to retrieve project information: %s. Tap to retry.</string>
+    <string name="download_addon_failed_to_get_versions">Failed to retrieve version list: %s. Tap to retry.</string>
+    <string name="download_addon_show_only_mc_release">Show Only MC Releases</string>
+    <string name="download_addon_search_mc_versions">Search MC Versions</string>
+    <string name="download_addon_dependency_projects">Dependencies</string>
+    <string name="download_addon_optional_projects">Optional Projects</string>
+    <string name="download_addon_loading_page_data">Starting to load paged data</string>
+    <string name="download_addon_loaded_chunk_page">Paged data loaded, chunk %1$d, page %2$d</string>
+    <string name="download_addon_loading_dep_project">Loading and caching dependency project, ID: %s</string>
+    <string name="download_addon_links">Related Links</string>
+    <string name="download_addon_project_link">Project Page</string>
+    <string name="download_addon_source_link">View Source Code</string>
+    <string name="download_addon_issues_link">Report Issues</string>
+    <string name="download_addon_wiki_link">View Wiki</string>
+    <string name="download_addon_release_type_release">Stable</string>
+    <string name="download_addon_release_type_beta">Beta</string>
+    <string name="download_addon_release_type_alpha">Alpha</string>
+    <string name="download_addon_no_installed_versions">No available game version is currently installed, so the target download location for the addon cannot be determined. Please install a game version first!</string>
+    <string name="download_addon_install_addons_for_versions">Install for which game versions?</string>
+    <string name="download_addon_install_progress_downloading">Downloading and installing addons\n%1$s\n (%2$s / %3$s)</string>
+    <string name="download_addon_install_progress_installing">Installing addons\n%s</string>
+    <string name="download_addon_quick_download">Quick download</string>
+    <string name="download_addon_quick_planning">Preparing quick download\n%s</string>
+    <string name="download_addon_quick_downloading">Downloading addons\n%1$d / %2$d files (%3$s)</string>
+    <string name="download_addon_quick_installing">Installing downloaded addons…</string>
+    <string name="download_addon_quick_skipped">Skipped %d in-flight install targets</string>
+    <string name="download_addon_quick_all_skipped">All requested files are already being downloaded</string>
+    <string name="download_addon_quick_no_files">No compatible files were available to install</string>
+    <string name="download_addon_quick_complete">Quick download completed</string>
+    <string name="download_addon_quick_incomplete">Quick download finished with skipped items</string>
+    <string name="download_addon_quick_no_compatible">No compatible version was found for %1$s on %2$s</string>
+    <string name="download_addon_quick_incompatible">May be incompatible</string>
+    <string name="download_addon_quick_unknown">Compatibility unknown</string>
+    <string name="download_addon_install_failed">Failed to install addons!</string>
+    <string name="download_addon_dependency_no_compatible_version">No compatible version was found for dependency %s</string>
+    <string name="download_addon_dependency_project_unavailable">Project information is unavailable</string>
+    <string name="download_addon_id_holder">Project ID</string>
+    <string name="download_addon_id_tip">Quickly get the corresponding project by project ID</string>
+    <string name="download_addon_id_not_found">Project not found!</string>
+    <string name="download_addon_id_unsupported">Project not supported!</string>
+    <string name="download_modpack_warning1">Before installation, you need to understand that most modpacks are made for PC, and there\'s a high chance of crashes or other issues when you try to launch them. These problems are often beyond what the launcher can resolve.</string>
+    <string name="download_modpack_warning2">You will need to learn the relevant knowledge to try and resolve the issues yourself, or seek help from others.</string>
+    <string name="download_modpack_warning3">Note: The launcher developers typically do not handle issues caused by modpacks.</string>
+    <string name="download_modpack_install_title">Installing Modpack</string>
+    <string name="download_modpack_install_parse">Parse modpack</string>
+    <string name="download_modpack_install_get_mod_url">Get mod download link (%1$d/%2$d)</string>
+    <string name="download_modpack_install_overrides">Extract modpack files</string>
+    <string name="download_modpack_download">Download modpack content</string>
+    <string name="download_modpack_download_mods">Download all mods (%1$d/%2$d, %3$s)</string>
+    <string name="download_modpack_download_mods_retry">Retry downloading all mods (%1$d/%2$d, %3$s)</string>
+    <string name="download_modpack_get_loaders">Retrieve loader information</string>
+    <string name="download_modpack_final_move">Moving modpack files</string>
+    <string name="download_addon_category_worldgen">World Generation</string>
+    <string name="download_addon_category_biomes">Biomes</string>
+    <string name="download_addon_category_dimensions">Dimensions</string>
+    <string name="download_addon_category_ores_resources">Ores &amp; Resources</string>
+    <string name="download_addon_category_structures">Structures</string>
+    <string name="download_addon_category_technology">Technology</string>
+    <string name="download_addon_category_item_fluid_energy_transport">Pipes &amp; Logistics</string>
+    <string name="download_addon_category_automation">Automation</string>
+    <string name="download_addon_category_energy">Energy</string>
+    <string name="download_addon_category_redstone">Redstone</string>
+    <string name="download_addon_category_food">Food &amp; Cooking</string>
+    <string name="download_addon_category_farming">Farming</string>
+    <string name="download_addon_category_transport">Transportation</string>
+    <string name="download_addon_category_storage">Storage</string>
+    <string name="download_addon_category_magic">Magic</string>
+    <string name="download_addon_category_adventure">Adventure</string>
+    <string name="download_addon_category_decoration">Decoration</string>
+    <string name="download_addon_category_mobs">Mobs</string>
+    <string name="download_addon_category_equipment">Equipment</string>
+    <string name="download_addon_category_information">HUD &amp; Information</string>
+    <string name="download_addon_category_social">Server</string>
+    <string name="download_addon_category_utility">Utility</string>
+    <string name="download_addon_category_library">Library</string>
+    <string name="download_addon_category_game_mechanics">Game Mechanics</string>
+    <string name="download_addon_category_optimization">Optimization</string>
+    <string name="download_addon_category_multiplayer">Multiplayer</string>
+    <string name="download_addon_category_challenging">Hardcore</string>
+    <string name="download_addon_category_combat">Combat</string>
+    <string name="download_addon_category_quests">Quests</string>
+    <string name="download_addon_category_exploration">Exploration</string>
+    <string name="download_addon_category_mini_game">Minigames</string>
+    <string name="download_addon_category_sci_fi">Sci-Fi</string>
+    <string name="download_addon_category_skyblock">Skyblock</string>
+    <string name="download_addon_category_vanilla">Vanilla Tweaks</string>
+    <string name="download_addon_category_ftb">FTB Team</string>
+    <string name="download_addon_category_map_based">Map-Based</string>
+    <string name="download_addon_category_lightweight">Lightweight</string>
+    <string name="download_addon_category_extra_large">Extra Large</string>
+    <string name="download_addon_category_kitchen_sink">Kitchen Sink</string>
+    <string name="download_addon_category_traditional">Traditional</string>
+    <string name="download_addon_category_steampunk">Steampunk</string>
+    <string name="download_addon_category_modern">Modern</string>
+    <string name="download_addon_category_photo_realistic">Photorealistic</string>
+    <string name="download_addon_category_animated">Animated</string>
+    <string name="download_addon_category_mod_support">Mod Support</string>
+    <string name="download_addon_category_miscellaneous">Miscellaneous</string>
+    <string name="download_addon_category_16x">16x16 Pixels</string>
+    <string name="download_addon_category_32x">32x32 Pixels</string>
+    <string name="download_addon_category_64x">64x64 Pixels</string>
+    <string name="download_addon_category_128x">128x128 Pixels</string>
+    <string name="download_addon_category_256x">256x256 Pixels</string>
+    <string name="download_addon_category_512x">512x512 Pixels &amp; Up</string>
+    <string name="download_addon_category_game_map">Game Challenges</string>
+    <string name="download_addon_category_modded_world">Modded Worlds</string>
+    <string name="download_addon_category_parkour">Parkour</string>
+    <string name="download_addon_category_puzzle">Puzzle</string>
+    <string name="download_addon_category_cartoon">Cartoon</string>
+    <string name="download_addon_category_cursed">Cursed</string>
+    <string name="download_addon_category_fantasy">Fantasy</string>
+    <string name="download_addon_category_semi_realistic">Semi-Realistic</string>
+    <string name="download_addon_category_atmosphere">Atmosphere</string>
+    <string name="download_addon_category_bloom">Bloom</string>
+    <string name="download_addon_category_colored_lighting">Colored Lighting</string>
+    <string name="download_addon_category_foliage">Foliage</string>
+    <string name="download_addon_category_path_tracing">Path Tracing</string>
+    <string name="download_addon_category_pbr">PBR</string>
+    <string name="download_addon_category_reflections">Reflections</string>
+    <string name="download_addon_category_shadows">Shadows</string>
+    <string name="download_addon_category_configuration_potato">Potato</string>
+    <string name="download_addon_category_configuration_low">Low</string>
+    <string name="download_addon_category_configuration_medium">Medium</string>
+    <string name="download_addon_category_configuration_high">High</string>
+    <string name="download_addon_category_screenshot">Screenshots</string>
+    <string name="download_addon_features_audio">Audio</string>
+    <string name="download_addon_features_blocks">Blocks</string>
+    <string name="download_addon_features_core_shaders">Core Shaders</string>
+    <string name="download_addon_features_entities">Entities</string>
+    <string name="download_addon_features_environment">Environment</string>
+    <string name="download_addon_features_fonts">Fonts</string>
+    <string name="download_addon_features_gui">GUI</string>
+    <string name="download_addon_features_items">Items</string>
+    <string name="download_addon_features_locale">Locale</string>
+    <string name="download_addon_features_models">Models</string>
+    <string name="import_modpack">Import Modpack</string>
+    <string name="import_modpack_tip">You can import local modpack files. The launcher currently supports these formats:</string>
+    <string name="import_modpack_task_unpack">Import and unpack file</string>
+    <string name="import_modpack_task_parse">Parse modpack</string>
+    <string name="import_modpack_task_extract_files">Extract modpack files</string>
+    <string name="import_modpack_task_extract_files_and_schedule_download">Extract and prepare downloads</string>
+    <string name="import_modpack_not_supported_title">Unsupported Modpack</string>
+    <string name="import_modpack_not_supported_formats">This modpack format is not supported. Supported formats:</string>
+    <string name="import_modpack_not_supported_text1">The launcher cannot import this modpack for the following reasons:</string>
+    <string name="import_modpack_not_supported_text2">1. The modpack is corrupted, it cannot be unpacked or parsed</string>
+    <string name="import_modpack_not_supported_text3">2. The selected file might not be a compressed archive</string>
+    <string name="import_modpack_not_supported_text4">Check the author\'s instructions to ensure the correct import method.</string>
+    <string name="import_modpack_finished_title">Import Successful</string>
+    <string name="import_modpack_finished_text">The selected modpack has been installed successfully!</string>
+    <string name="import_modpack_failed_title">Import Failed</string>
+    <string name="import_modpack_failed_text">An error occurred while installing the modpack:</string>
+    <string name="version_summary_fools_2_0">We won\'t update them! If you find a bug, you\'re just out of luck! XD</string>
+    <string name="version_summary_fools_the_love_and_hugs_update">Love &amp; Hugs Update, filling the world with peace and rainbows.</string>
+    <string name="version_summary_fools_trendy_update">The future is here! We\'ve added modern technology to Minecraft!</string>
+    <string name="version_summary_fools_3d_shareware">We\'ve dug up this \"1994 DOS version\" of Minecraft from the basement!</string>
+    <string name="version_summary_fools_infinite">We\'ve added 2 billion (exactly 2,147,483,647) new dimensions!</string>
+    <string name="version_summary_fools_one_block_at_time">We\'ve stripped the game down to its purest form: one block at a time.</string>
+    <string name="version_summary_fools_a_or_b">Research shows players love making choices, so we let you vote on everything!</string>
+    <string name="version_summary_fools_potato">For years, the Poisonous Potato was ignored and underestimated, so we gave it an epic buff!</string>
+    <string name="version_summary_fools_creaft_mine">Now you can craft anything—even an entire world!</string>
+    <string name="version_summary_fools_herd_craft">Stop organizing your inventory—your items and blocks want to run wild with you!</string>
+    <string name="game_launch_no_version">No game version selected!</string>
+    <string name="game_launch_no_account">No account logged in!</string>
+    <string name="game_auto_pick_runtime_failed">No compatible runtime found. Using selected version\'s runtime.</string>
+    <string name="game_button_input">Input Method</string>
+    <string name="game_button_force_close">Force Close</string>
+    <string name="game_button_log_output">Log Output</string>
+    <string name="control_manage_import">Import Controls</string>
+    <string name="control_manage_export">Export Controls</string>
+    <string name="control_manage_title">Manage Controls</string>
+    <string name="control_manage_create">Create Controls</string>
+    <string name="control_manage_delete">Delete Controls</string>
+    <string name="control_manage_edit">Edit Controls</string>
+    <string name="control_manage_default">Default Controls</string>
+    <string name="control_manage_custom">Custom Controls</string>
 </resources>
