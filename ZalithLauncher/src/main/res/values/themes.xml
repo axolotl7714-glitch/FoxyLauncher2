@@ -1,16 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="AppTheme.ZalithLauncher" parent="Theme.Material3.Light.NoActionBar">
-        <item name="android:windowFullscreen">true</item>
-        <item name="android:windowContentOverlay">@null</item>
+    <!-- FOXY LAUNCHER 2 - KOMPLETTES THEME -->
+    <style name="Theme.FoxyLauncher2" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/foxy_orange</item>
+        <item name="colorPrimaryDark">@color/primary_dark</item>
+        <item name="colorAccent">@color/foxy_orange</item>
+        <item name="android:colorBackground">@color/foxy_dark</item>
+        <item name="android:windowBackground">@color/foxy_dark</item>
+        <item name="android:textColorPrimary">@color/foxy_white</item>
+        <item name="android:textColorSecondary">@color/text_gray</item>
+        <item name="android:statusBarColor">@color/foxy_dark</item>
+        <item name="android:navigationBarColor">@color/foxy_dark</item>
+        <item name="android:colorButtonNormal">@color/foxy_orange</item>
     </style>
-    <style name="AppTheme.SplashScreen" parent="@style/Theme.SplashScreen">
-        <item name="postSplashScreenTheme">@style/AppTheme.ZalithLauncher</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_launcher</item>
-        <item name="windowSplashScreenAnimationDuration">200</item>
-        <item name="windowActionBar">false</item>
-        <item name="windowNoTitle">true</item>
-        <item name="android:windowFullscreen">true</item>
-        <item name="android:windowContentOverlay">@null</item>
+
+    <!-- Für den Splash / Start -->
+    <style name="Theme.FoxyLauncher2.Splash" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:windowBackground">@color/foxy_dark</item>
+        <item name="android:statusBarColor">@color/foxy_dark</item>
     </style>
 </resources>
