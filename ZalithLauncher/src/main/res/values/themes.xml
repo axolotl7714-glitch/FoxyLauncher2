@@ -1,22 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- FOXY LAUNCHER 2 - KOMPLETTES THEME -->
-    <style name="Theme.FoxyLauncher2" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="colorPrimary">@color/foxy_orange</item>
-        <item name="colorPrimaryDark">@color/primary_dark</item>
-        <item name="colorAccent">@color/foxy_orange</item>
-        <item name="android:colorBackground">@color/foxy_dark</item>
-        <item name="android:windowBackground">@color/foxy_dark</item>
-        <item name="android:textColorPrimary">@color/foxy_white</item>
-        <item name="android:textColorSecondary">@color/text_gray</item>
-        <item name="android:statusBarColor">@color/foxy_dark</item>
-        <item name="android:navigationBarColor">@color/foxy_dark</item>
-        <item name="android:colorButtonNormal">@color/foxy_orange</item>
+    <!-- FOXY LAUNCHER 2 - KOMPLETTES DESIGN -->
+    <!-- Altes Zalith Theme - Name bleibt gleich, damit nichts kaputt geht, nur Design ist jetzt Foxy -->
+    <style name="AppTheme.ZalithLauncher" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowBackground">#121212</item>
+        <item name="android:colorBackground">#121212</item>
+        <item name="android:statusBarColor">#121212</item>
+        <item name="android:navigationBarColor">#121212</item>
+        <item name="colorPrimary">#FF6B00</item>
+        <item name="colorPrimaryDark">#E65A00</item>
+        <item name="colorAccent">#FF6B00</item>
+        <item name="android:textColorPrimary">#FFFFFF</item>
+        <item name="android:textColorSecondary">#B0B0B0</item>
+        <item name="android:colorButtonNormal">#FF6B00</item>
     </style>
 
-    <!-- Für den Splash / Start -->
-    <style name="Theme.FoxyLauncher2.Splash" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="android:windowBackground">@color/foxy_dark</item>
-        <item name="android:statusBarColor">@color/foxy_dark</item>
+    <!-- Neuer Foxy Name - gleiche Farben, damit du überall Foxy benutzen kannst -->
+    <style name="AppTheme.FoxyLauncher2" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowBackground">#121212</item>
+        <item name="android:colorBackground">#121212</item>
+        <item name="android:statusBarColor">#121212</item>
+        <item name="android:navigationBarColor">#121212</item>
+        <item name="colorPrimary">#FF6B00</item>
+        <item name="colorPrimaryDark">#E65A00</item>
+        <item name="colorAccent">#FF6B00</item>
+        <item name="android:textColorPrimary">#FFFFFF</item>
+        <item name="android:textColorSecondary">#B0B0B0</item>
+        <item name="android:colorButtonNormal">#FF6B00</item>
+    </style>
+
+    <style name="AppTheme.SplashScreen" parent="@style/Theme.SplashScreen">
+        <item name="postSplashScreenTheme">@style/AppTheme.FoxyLauncher2</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_launcher</item>
+        <item name="windowSplashScreenAnimationDuration">200</item>
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="windowSplashScreenBackground">#121212</item>
     </style>
 </resources>
