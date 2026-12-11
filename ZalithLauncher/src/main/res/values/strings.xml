@@ -123,25 +123,25 @@
     <!-- Option in the sort menu of manager screens -->
     <string name="sort_by_last_played">Sort by Last Played</string>
     <!-- Warning card shown on the home screen in test builds; %s is the launcher name -->
-    <string name="launcher_version_debug_warning">You are running a test build of %s! Sharp and experimental, made for early testing and feature hunting. Not recommended for everyday play—report bugs on GitHub so the fox can track them down.</string>
+    <string name="launcher_version_debug_warning">You are using a test version of %s! This version may be unstable and is primarily intended for feature testing and early access. It is not recommended for long-term use! If you encounter any issues during testing, please report them to us via GitHub and we will address them as soon as possible.</string>
     <!-- Caption on the test build warning card explaining it cannot be dismissed -->
-    <string name="launcher_version_debug_warning_cant_close">Dev notice — pinned in place</string>
+    <string name="launcher_version_debug_warning_cant_close">This warning cannot be dismissed</string>
     <!-- Option of the theme color setting in launcher settings -->
     <string name="theme_color_dynamic">Dynamic (Android 12+)</string>
     <!-- Option of the theme color setting in launcher settings -->
-    <string name="theme_color_embermire">Foxy Ember</string>
+    <string name="theme_color_embermire">Embermire</string>
     <!-- Option of the theme color setting in launcher settings -->
-    <string name="theme_color_velvet_rose">Foxberry Rose</string>
+    <string name="theme_color_velvet_rose">Velvet Rose</string>
     <!-- Option of the theme color setting in launcher settings -->
-    <string name="theme_color_mistwave">Frost Fox Mist</string>
+    <string name="theme_color_mistwave">Mistwave</string>
     <!-- Option of the theme color setting in launcher settings -->
-    <string name="theme_color_glacier">Arctic Fox Glacier</string>
+    <string name="theme_color_glacier">Glacier</string>
     <!-- Option of the theme color setting in launcher settings -->
-    <string name="theme_color_verdant_field">Forest Fox Twilight</string>
+    <string name="theme_color_verdant_field">Verdant Twilight</string>
     <!-- Option of the theme color setting in launcher settings -->
-    <string name="theme_color_urban_ash">Night Fox Ash</string>
+    <string name="theme_color_urban_ash">Urban Ash</string>
     <!-- Option of the theme color setting in launcher settings -->
-    <string name="theme_color_verdant_dawn">Amber Woods Dawn</string>
+    <string name="theme_color_verdant_dawn">Silent Forest Dawn</string>
     <!-- Title of the color picker dialog -->
     <string name="theme_color_picker_title">Color Picker</string>
     <!-- Button in the color picker dialog to edit the color as a hex code -->
@@ -149,15 +149,15 @@
     <!-- Error shown in the color picker when the entered hex code is invalid -->
     <string name="theme_color_picker_edit_hex_invalid">Invalid Hex</string>
     <!-- Title on the crash screen when the launcher itself crashed; %s is the launcher name -->
-    <string name="crash_launcher_title">%s hit a snag and tripped</string>
+    <string name="crash_launcher_title">%s has encountered a fatal error</string>
     <!-- Body text on the launcher crash screen shown above the error details -->
-    <string name="crash_launcher_message">Something unexpected happened on the trail. The error details below help fix it fast.</string>
+    <string name="crash_launcher_message">The application crashed unexpectedly. The error details below will help developers improve the app.</string>
     <!-- Shown on the crash screen when the game JVM exited; %d is the exit code -->
     <string name="crash_exit_message">JVM exited with code %d.</string>
     <!-- Shown on the crash screen when the game JVM aborted; %d is the fatal signal number -->
     <string name="crash_singnal_message">JVM aborted due to fatal signal %d.</string>
     <!-- Note on the game crash screen telling the user to check and share the log file -->
-    <string name="crash_exit_note">Check the log file for the full trail of what happened. If you cannot solve it on your own, share the log file with someone who can read it. Please do not send a screenshot instead, as screenshots usually miss key clues.</string>
+    <string name="crash_exit_note">For details on the cause, please check the log file. If you are unable to resolve the issue yourself, please send the log file to someone who can analyze it. They may be able to help you diagnose and fix the problem. Please do not take a screenshot of the current screen, as screenshots may not provide sufficient information to resolve the issue.</string>
     <!-- Label on the crash screen; %s is the crash type, launcher or game -->
     <string name="crash_type">Crash Type: %s</string>
     <!-- Crash type name shown on the crash screen -->
@@ -173,7 +173,7 @@
     <!-- Button on the crash screen to upload the logs and share a link -->
     <string name="crash_link_share_button">Share Link</string>
     <!-- Explanation in the share link dialog on the crash screen -->
-    <string name="crash_link_share_tip">Upload your game logs to a public host to get an easy share link for quick troubleshooting.</string>
+    <string name="crash_link_share_tip">The launcher will upload game logs to a public platform. You will receive a link that can be conveniently shared with others for diagnosis.</string>
     <!-- Progress text while the logs are being uploaded; %s is the upload host -->
     <string name="crash_link_share_uploading">Uploading logs to %s</string>
     <!-- Title of the dialog shown when uploading the logs failed -->
@@ -183,7 +183,7 @@
     <!-- Title of the system dialog shown when the launcher fails to start -->
     <string name="crash_launch_crash_title">App Launch Failed</string>
     <!-- Message of the dialog shown when the launcher fails to start -->
-    <string name="crash_launch_crash_message">The launcher hit a rough patch and crashed during startup</string>
+    <string name="crash_launch_crash_message">The launcher encountered a serious problem and crashed during startup</string>
     <!-- Error message shown when importing an image, such as a skin or icon, fails -->
     <string name="error_import_image">An error occurred while importing the image</string>
     <!-- Error message shown when importing a file fails -->
@@ -225,11 +225,11 @@
     <!-- Error message for HTTP 504 responses; %s is the status code -->
     <string name="error_gateway_timeout">(%s) The server did not receive a timely response</string>
     <!-- Subtitle shown below the animated welcome title -->
-    <string name="welcome_screen_subtitle">Quick on its paws—let\'s get into the game.</string>
+    <string name="welcome_screen_subtitle">Come and experience something new.</string>
     <!-- First welcome introduction paragraph; %1$s is the launcher name -->
-    <string name="welcome_screen_intro_primary">Welcome to %1$s, a sharp Minecraft: Java Edition launcher built for Android.</string>
+    <string name="welcome_screen_intro_primary">Welcome to %1$s, a third-party Minecraft: Java Edition launcher designed for Android devices.</string>
     <!-- Second introduction paragraph describing the PojavLauncher core -->
-    <string name="welcome_screen_intro_core">Powered by PojavLauncher, it keeps version setup and launching fast and clean.</string>
+    <string name="welcome_screen_intro_core">Powered by PojavLauncher, it provides a modern game launch and management experience.</string>
     <!-- Heading of the agreement links on the welcome screen -->
     <string name="welcome_screen_agreement_title">User Agreements</string>
     <!-- Checkbox label for explicitly accepting the displayed agreements -->
@@ -241,23 +241,23 @@
     <!-- Message asking returning users to review and accept the updated agreements -->
     <string name="agreement_update_message">The User Agreement or Privacy Policy has been updated. Please review and accept both documents again before continuing.</string>
     <!-- Button acknowledging the notice and continuing past the welcome screen -->
-    <string name="welcome_screen_start">Let\'s Roll</string>
+    <string name="welcome_screen_start">Get Started</string>
     <!-- Description on the first run screen explaining bundled files must be extracted -->
-    <string name="splash_screen_unpack_desc">The launcher needs to unpack its core files before Minecraft can run. Tap below to start extraction and setup.</string>
+    <string name="splash_screen_unpack_desc">The launcher needs to install these files to ensure Minecraft runs properly. They are included in the app and must be extracted first. Click the button below to start extraction and update.</string>
     <!-- Status text on the first run screen while the files are being extracted -->
-    <string name="splash_screen_installing">Unpacking files now. Once everything is ready, you\'ll head straight to the main screen.</string>
+    <string name="splash_screen_installing">The launcher is extracting these files. Once done, it will automatically enter the main screen. Please wait patiently.</string>
     <!-- Button on the first run screen to start extracting and installing -->
     <string name="splash_screen_agree">Install</string>
     <!-- Title on the architecture mismatch screen shown when the APK arch does not match the device -->
-    <string name="splash_arch_mismatch_title">Wrong trail for this device!</string>
+    <string name="splash_arch_mismatch_title">It seems you have installed the wrong version!</string>
     <!-- Text on the architecture mismatch screen showing the build architecture of the installed APK -->
     <string name="splash_arch_mismatch_package_arch">The installed launcher is built for: %s</string>
     <!-- Text on the architecture mismatch screen showing the device architecture -->
     <string name="splash_arch_mismatch_device_arch">Your device architecture: %s</string>
     <!-- Text on the architecture mismatch screen: bundled runtimes cannot launch the game -->
-    <string name="splash_arch_mismatch_desc1">The runtimes bundled in this APK do not match your device and cannot start the game.</string>
+    <string name="splash_arch_mismatch_desc1">The runtimes bundled in the APK do not match your device and cannot be used to launch the game.</string>
     <!-- Text on the architecture mismatch screen telling users to download the matching APK -->
-    <string name="splash_arch_mismatch_desc2">Please download the APK for %s devices from the official channel and install it over this one.</string>
+    <string name="splash_arch_mismatch_desc2">Please download the APK for %s devices from the official channel and install it over the existing one.</string>
     <!-- Footer note on the architecture mismatch screen about the source of the arch info -->
     <string name="splash_arch_mismatch_footer">Architecture info comes from the APK build configuration and the system result, for reference only.</string>
     <!-- Title of the dialog asking the user to grant notification permission -->
@@ -265,7 +265,7 @@
     <!-- Confirm button in the notification permission dialog -->
     <string name="notification_request">Request Permission</string>
     <!-- Dialog text asking for notification permission so game installs can run in the foreground -->
-    <string name="notification_data_jvm_service_message">To keep game installs running smoothly in the foreground, the launcher needs notification permission. Enabling it helps prevent mid-install interruptions.</string>
+    <string name="notification_data_jvm_service_message">To ensure a smooth installation, the launcher needs to run the installer in the foreground. We\'ll try to start a foreground service to maintain stability, but this requires notification permissions. Could you help us enable notification permissions? This will help prevent installation interruptions!</string>
     <!-- Notification channel name of the foreground installation service -->
     <string name="notification_data_jvm_service_name">Foreground Installation Service</string>
     <!-- Notification title shown while a game is being installed -->
@@ -305,7 +305,7 @@
     <!-- Launch button on the home screen; also the title of the final launch step -->
     <string name="main_launch_game">Launch</string>
     <!-- Title of the launch step that scans the installed mods -->
-    <string name="launch_check_environment">Scouting game environment</string>
+    <string name="launch_check_environment">Checking game environment</string>
     <!-- Title of the side panel listing running download and install tasks -->
     <string name="main_task_menu">Task Menu</string>
     <!-- Category on the download page that opens the game version downloads -->
@@ -405,7 +405,7 @@
     <!-- Title of the dialog shown after a successful installation -->
     <string name="download_install_success_title">Installation Successful</string>
     <!-- Body text of the installation successful dialog -->
-    <string name="download_install_success_message">Your game is all set and ready to play!</string>
+    <string name="download_install_success_message">Your game has been successfully installed!</string>
     <!-- Task step that clears temporary cache files before or after an installation -->
     <string name="download_install_clear_temp">Clear cache files</string>
     <!-- Task step shown while the launcher waits for the user to type a version name -->
@@ -422,7 +422,7 @@
     <string name="download_addon_filter_game_version">Game Version</string>
     <!-- Title of the category filter section in the download search filter panel -->
     <string name="download_addon_filter_category">Category</string>
-    <!-- Title of the mod loader filter section in the download search filter panel; also used on the favorites screen -->
+    <!-- Title of the mod loader filter section in the download filter panel; also used on the favorites screen -->
     <string name="download_addon_filter_modloader">Mod Loader</string>
     <!-- Chip shown next to a filter section title when nothing is selected yet -->
     <string name="download_addon_filter_none">None Selected</string>
@@ -441,7 +441,7 @@
     <!-- Label of the favorite toggle when the project is already favorited -->
     <string name="favorite_added">Favorited</string>
     <!-- Empty state text on the favorites screen when nothing has been favorited -->
-    <string name="favorites_empty">No favorites saved yet. Hunt down some mods or packs and star your picks!</string>
+    <string name="favorites_empty">No favorites yet. Go search and favorite the resources you like!</string>
     <!-- Empty state text on the favorites screen when no favorite matches the filters -->
     <string name="favorites_empty_filtered">No favorites match the current filters</string>
     <!-- Badge on a favorites card shown when the project no longer exists on the platform -->
@@ -768,7 +768,7 @@
     <string name="version_summary_fools_3d_shareware">We\'ve dug up this "1994 DOS version" of Minecraft from the basement!</string>
     <!-- Description of the 20w14infinite April Fools joke version in the game version download list -->
     <string name="version_summary_fools_infinite">We\'ve added 2 billion (exactly 2,147,483,647) new dimensions!</string>
-    <!-- Description of the One Block at a Time April Fools joke version in the game version download list -->
+    <!-- Description of the One Block at a Time April Fools version in the game version download list -->
     <string name="version_summary_fools_one_block_at_time">We\'ve stripped the game down to its purest form: one block at a time.</string>
     <!-- Description of the 23w13a_or_b April Fools joke version in the game version download list -->
     <string name="version_summary_fools_a_or_b">Research shows players love making choices, so we let you vote on everything!</string>
@@ -779,9 +779,9 @@
     <!-- Description of the 26w14a Herd Craft April Fools joke version in the game version download list -->
     <string name="version_summary_fools_herd_craft">Stop organizing your inventory—your items and blocks want to run wild with you!</string>
     <!-- Toast shown when launching the game with no version selected; the launcher then opens version management -->
-    <string name="game_launch_no_version">Pick a Minecraft version first!</string>
+    <string name="game_launch_no_version">No game version selected!</string>
     <!-- Toast shown when launching the game without a logged-in account; the launcher then opens account management -->
-    <string name="game_launch_no_account">Sign in to an account before launching!</string>
+    <string name="game_launch_no_account">No account logged in!</string>
     <!-- Toast shown during launch when no suitable Java runtime was found for automatic selection -->
     <string name="game_auto_pick_runtime_failed">No compatible runtime found. Using selected version\'s runtime.</string>
     <!-- Button on the JVM startup screen, shown while the game is starting, to switch the input method -->
@@ -797,7 +797,7 @@
     <!-- Message in the dialog confirming that you want to force close the running game -->
     <string name="game_dialog_force_close_message">Are you sure you want to force close and return to the main screen?</string>
     <!-- Status text on the game launching overlay, shown while waiting for the game window to appear -->
-    <string name="game_loading">Game is running. Waiting for the window to pop up…</string>
+    <string name="game_loading">The game is running. Waiting for the game screen to appear…</string>
     <!-- Line on the game launching overlay; %s is the name of the version being started -->
     <string name="game_loading_version_name">Game Version: %s</string>
     <!-- Line on the game launching overlay; %s is extra info about the version being started -->
@@ -857,7 +857,7 @@
     <!-- Slider in the in-game menu for the opacity of the on-screen control buttons -->
     <string name="game_menu_option_controls_opacity">Control Layout Opacity</string>
     <!-- Text in the sponsor dialog shown after 100 game launches; %s is the total launch count -->
-    <string name="game_saponsorship_finished_game">The launcher has launched the game %s times! If you enjoy the ride, consider backing the developer! :)</string>
+    <string name="game_saponsorship_finished_game">The launcher has successfully launched the game %s times! If you find it useful, please consider supporting the developer! :)</string>
     <!-- Title of the Vulkan check dialogs and of its entry in the version settings -->
     <string name="game_vulkan_check_title">Vulkan Check</string>
     <!-- Description of the Vulkan check entry in the version settings, also the intro text of the check dialog -->
@@ -1277,7 +1277,7 @@
     <string name="multirt_runtime_version_name">Version: %s</string>
     <!-- Badge showing the Java release number of a runtime; %s is the number -->
     <string name="multirt_runtime_version_code">Version code: %s</string>
-    <!-- Badge showing the architecture of a runtime; %s is the architecture -->
+    <!-- Badge showing the architecture of a Java runtime; %s is the architecture -->
     <string name="multirt_runtime_version_arch">Architecture: %s</string>
     <!-- Toast shown when Java 8 is required but no Java 8 runtime is installed -->
     <string name="multirt_no_java_8">Java 8 is required for this feature, but was not found.</string>
@@ -2074,7 +2074,7 @@
     <string name="settings_control_mouse_pointer_crosshair_title">Virtual Mouse Pointer (Crosshair)</string>
     <!-- Settings item title in the Controls tab for the up and down arrow virtual mouse pointer -->
     <string name="settings_control_mouse_pointer_resize_ns_title">Virtual Mouse Pointer (Up/Down)</string>
-    <!-- Summary of the up and down arrow pointer item in the Controls settings tab, for MC 1.21.9 and newer -->
+    <!-- Summary of the up and down arrow pointer item in the Controls tab, for MC 1.21.9 and newer -->
     <string name="settings_control_mouse_pointer_resize_ns_summary">MC 1.21.9+ supports switching the mouse pointer to an up/down arrow shape over scrollbar components</string>
     <!-- Settings item title in the Controls tab for the left and right arrow virtual mouse pointer -->
     <string name="settings_control_mouse_pointer_resize_ew_title">Virtual Mouse Pointer (Left/Right)</string>
@@ -2251,7 +2251,7 @@
     <!-- Title of the color theme setting in Launcher settings; also the custom color dialog title -->
     <string name="settings_launcher_color_theme_title">Color Theme</string>
     <!-- Description of the color theme setting in Launcher settings -->
-    <string name="settings_launcher_color_theme_summary">Dial in your Foxy colors</string>
+    <string name="settings_launcher_color_theme_summary">Customize launcher colors</string>
     <!-- Label in the custom color dialog above the palette style list -->
     <string name="settings_launcher_color_theme_style">Palette Style</string>
     <!-- Title of the dark mode picker in Launcher settings -->
@@ -2293,7 +2293,7 @@
     <!-- Title of the launcher background setting in Launcher settings -->
     <string name="settings_launcher_background_title">Launcher Background</string>
     <!-- Description of the launcher background setting -->
-    <string name="settings_launcher_background_summary">Pick an image or video backdrop for your Foxy den</string>
+    <string name="settings_launcher_background_summary">Choose an image or video as the launcher background</string>
     <!-- Progress message while a launcher background file is being imported -->
     <string name="settings_launcher_background_importing">Importing launcher background file</string>
     <!-- Confirmation text when resetting the launcher background -->
@@ -2729,7 +2729,7 @@
     <!-- Toast shown when checking for launcher updates fails -->
     <string name="upgrade_get_remote_failed">Failed to check for updates. Please try again later.</string>
     <!-- Toast shown when the launcher is already up to date -->
-    <string name="upgrade_is_latest">You are already running the latest fox build</string>
+    <string name="upgrade_is_latest">You are already on the latest version</string>
     <!-- Button in the update dialog that opens the cloud drive download links; also used when downloading plugins -->
     <string name="upgrade_cloud_drive">Cloud Drive</string>
     <!-- Minecraft Wiki page for a release version in the game download list; %s is the version ID -->
@@ -3079,7 +3079,7 @@
     <!-- Welcome card shown centered on the screen at the very start of the main-screen guide; %s is the launcher name -->
     <string name="guide_main_welcome_title">Welcome to %s!</string>
     <!-- Second line of the centered welcome card that opens the main-screen guide -->
-    <string name="guide_main_welcome_text">Let\'s take a quick look around the main screen.</string>
+    <string name="guide_main_welcome_text">Let\'s take a quick look at what the main screen can do.</string>
     <!-- Guide text next to the account avatar on the action menu card; tapping it opens the account manager -->
     <string name="guide_main_account">Tap here to open the account manager, where you can add or manage your Minecraft accounts</string>
     <!-- Guide text next to the version entry on the action menu card; tapping it opens the version list -->
@@ -3091,13 +3091,13 @@
     <!-- Body of the version-list callout explaining that the right-side button launches the current version -->
     <string name="guide_main_version_launch">The launch button on the right directly starts the current version</string>
     <!-- Title of the guide card for the draggable action menu card -->
-    <string name="guide_main_card_drag_title">Want the action menu somewhere else?</string>
+    <string name="guide_main_card_drag_title">Not happy with where the action menu is?</string>
     <!-- Body of the guide card explaining how to move the action menu card to the other side -->
     <string name="guide_main_card_drag_text">Long-press the card to pick it up, then drag and drop it to dock on the other side</string>
     <!-- Title of the guide card suggesting to pin content onto the main screen as cards -->
-    <string name="guide_main_card_tip_title">Looking a bit quiet here?</string>
+    <string name="guide_main_card_tip_title">Looking a bit empty here?</string>
     <!-- Body of the guide card about pinning contents as cards on the main screen; %s is the name of the pin-to-home option -->
-    <string name="guide_main_card_tip_text">No worries—pin your favorite content here as cards and arrange it how you like whenever the \"%s\" option is available</string>
+    <string name="guide_main_card_tip_text">Don\'t worry! You can pin content here as cards and arrange it freely, as long as it provides the \"%s\" option</string>
     <!-- Welcome card shown centered on the screen at the very start of the control-editor guide -->
     <string name="guide_editor_welcome_title">Welcome to the control layout editor!</string>
     <!-- Second line of the centered welcome card that opens the control-editor guide -->
@@ -3118,36 +3118,128 @@
     <string name="guide_editor_add_widgets_title">Add controls here!</string>
     <!-- Body explaining that controls are added to the currently selected control layer -->
     <string name="guide_editor_add_widgets_text">Once a control layer is selected, you can add any type of control to it</string>
-    <!-- Title of the guide card for the control-appearance list button in the editor menu -->
-    <string name="guide_editor_style_config_title">Control appearances can be managed here</string>
-    <!-- Body explaining that control appearances define colors, borders, corner radius, and opacity -->
-    <string name="guide_editor_style_config_text">You can create and manage control appearances here, customizing colors, borders, corner radius, opacity, and more</string>
-    <!-- Title of the guide card for the style-cabinet button in the editor menu -->
-    <string name="guide_editor_style_cabinet_title">Style Cabinet</string>
-    <!-- Body explaining that styles can be favorited and reused across control layouts -->
-    <string name="guide_editor_style_cabinet_text">Favorite your styles into the style cabinet so you can reuse them across different control layouts</string>
-    <!-- Title of the guide card for the preview-mode switch in the editor menu -->
-    <string name="guide_editor_preview_mode_title">Preview Control Layout</string>
-    <!-- Body explaining that preview mode lets you test the layout's actual look and behavior -->
-    <string name="guide_editor_preview_mode_text">Switch to preview mode to see how the control layout looks and behaves in practice</string>
-    <!-- Title of the guide card for the save-and-exit button at the bottom of the editor menu -->
-    <string name="guide_editor_save_and_exit_title">Save and Exit</string>
-    <!-- Body explaining that tapping Save and Exit writes changes to disk and closes the editor -->
-    <string name="guide_editor_save_and_exit_text">Tap here to save your changes and exit the editor</string>
-    <!-- Title of the guide card for the button that exits the editor without saving changes -->
-    <string name="guide_editor_exit_directly_title">Exit Without Saving</string>
-    <!-- Body explaining that tapping Exit Without Saving discards unsaved changes and leaves the editor -->
-    <string name="guide_editor_exit_directly_text">Tap here to leave the editor directly without saving any changes</string>
-    <!-- Title of the guide card shown when selecting a control widget on the canvas -->
-    <string name="guide_editor_widget_selected_title">Selected Control</string>
-    <!-- Body explaining dragging to move and tapping again to open the widget editor -->
-    <string name="guide_editor_widget_selected_text">Drag the control to move it on the screen, or tap it again to open the control editor</string>
-    <!-- Title of the guide card for the clone button shown above a selected control -->
-    <string name="guide_editor_clone_widget_title">Clone Control</string>
-    <!-- Body explaining that tapping Clone Control duplicates the widget into any control layer -->
-    <string name="guide_editor_clone_widget_text">Tap here to clone the current control into any control layer</string>
-    <!-- Title of the guide card for the in-game menu button on the JVM startup screen -->
-    <string name="guide_game_menu_title">In-Game Menu Button</string>
-    <!-- Body explaining how to drag or tap the floating menu button during gameplay -->
-    <string name="guide_game_menu_text">Drag it to move it around, or tap it to open the in-game menu and adjust settings</string>
+    <!-- Title of the guide card for the control and joystick appearance lists in the editor menu -->
+    <string name="guide_editor_styles_title">Want to change how your controls look?</string>
+    <!-- Body explaining control appearances, which can be created once and reused across controls -->
+    <string name="guide_editor_styles_text">You can create appearances for your controls so they can be quickly reused and switched between</string>
+    <!-- Title of the guide card introducing the style cabinet in the control editor -->
+    <string name="guide_editor_style_cabinet_title">You can also add your favorite styles to the shared style cabinet!</string>
+    <!-- Body of the guide card explaining that the style cabinet is shared across all control layouts -->
+    <string name="guide_editor_style_cabinet_text">The style cabinet is global: no matter which control layout you are editing, the styles inside are always there~</string>
+    <!-- Closing note of the style cabinet guide card about adding favorited styles to the current layout -->
+    <string name="guide_editor_style_cabinet_note">From here, you can add the favorited styles to the current control layout for use~</string>
+    <!-- Guide card for the preview option in the editor menu; preview mode lets the user test the control layout -->
+    <string name="guide_editor_preview">Use the preview mode to test out your control layout</string>
+    <!-- Final guide card reminding the user to save the control layout -->
+    <string name="guide_editor_save">Once you\'re done editing, remember to save your control layout!</string>
+    <!-- Next-step hint shown near a screen corner during non-final guide steps; tapping any blank area advances to the next step -->
+    <string name="guide_tip_blank">Tap any blank area to continue to the next step</string>
+    <!-- Next-step hint shown near a screen corner during the final guide step; tapping any blank area finishes the whole guide -->
+    <string name="guide_tip_finish">Tap any blank area to finish the guide</string>
+    <!-- Title of the centered welcome card that opens the joystick direction-events editing guide -->
+    <string name="guide_joystick_events_welcome_title">Editing the joystick\'s direction events</string>
+    <!-- Second line of the welcome card explaining that every joystick direction has its own events -->
+    <string name="guide_joystick_events_welcome_text">Every direction of the joystick can be set up with its own trigger events</string>
+    <!-- Title of the guide card introducing the 8 triggerable directions of the joystick -->
+    <string name="guide_joystick_events_direction_title">The joystick has 8 directions that can be triggered</string>
+    <!-- Body of the guide card about pushing the joystick into an area to trigger its bound events -->
+    <string name="guide_joystick_events_direction_text">When you push the joystick into the matching area, the events bound to that direction will be triggered</string>
+    <!-- Body of the guide card about the detection area above the joystick that triggers Forward Lock -->
+    <string name="guide_joystick_events_lock_text1">There is a detection area right above the joystick: while pushing the joystick, slide your finger into that area to trigger \"Forward Lock\"</string>
+    <!-- Body of the guide card about toggling Forward Lock and its trigger distance in Joystick Config -->
+    <string name="guide_joystick_events_lock_text2">\"Forward Lock\" can be toggled in \"Joystick Config\", where you can also adjust the distance of this trigger area</string>
+    <!-- Body of the guide card explaining that entering the lockable area triggers the lock events -->
+    <string name="guide_joystick_events_lock_text3">As long as your finger enters the lockable area, the joystick will trigger \"Lock Events\"; it has no effect when \"Forward Lock\" is off</string>
+    <!-- Closing line of the guide card instructing the user to tap the button to edit trigger events -->
+    <string name="guide_joystick_events_lock_text4">Tap the button to edit its trigger events</string>
+    <!-- Body of the guide card explaining that triggerable events are the same as regular buttons -->
+    <string name="guide_joystick_events_events_text1">The triggerable events are the same as those of regular buttons, so you have plenty of freedom here</string>
+    <!-- Closing line of the guide card about editing actual key bindings in the Key section -->
+    <string name="guide_joystick_events_events_text2">If you only want to control the game, just edit the actual key bindings in the \"Key\" section</string>
+    <!-- Body paragraph of the NoteWeaver help dialog describing what Note Weaver does -->
+    <string name="note_weaver_help_text1">Note Weaver is an NBS music player that recognizes .nbs project files, reuses the game resources installed in the launcher to obtain sound sources, and plays them as songs.</string>
+    <!-- Body paragraph of the NoteWeaver help dialog about importing songs -->
+    <string name="note_weaver_help_text2">You can import .nbs project files you made yourself or shared by others; Note Weaver will automatically recognize and list them in the sidebar, so you can play them at any time.</string>
+    <!-- Body paragraph of the NoteWeaver help dialog about the playback modes -->
+    <string name="note_weaver_help_text3">Some .nbs projects support in-song looping, which is why Note Weaver has four different playback modes. The in-song loop mode only takes effect when the project supports it.</string>
+    <!-- Empty state text in the NoteWeaver library shown while scanning the songs folder -->
+    <string name="note_weaver_scanning_songs">Scanning songs…</string>
+    <!-- Empty state text in the NoteWeaver library when no songs were found -->
+    <string name="note_weaver_no_songs">No NBS songs</string>
+    <!-- Button in the NoteWeaver library that opens the songs folder in the built-in file manager -->
+    <string name="note_weaver_import_songs">Import NBS songs</string>
+    <!-- Accessibility label of the refresh button in the NoteWeaver library -->
+    <string name="note_weaver_refresh_library">Refresh library</string>
+    <!-- Button in the NoteWeaver library that opens the effects dialog -->
+    <string name="note_weaver_effects">Effects</string>
+    <!-- Placeholder title in the NoteWeaver workspace when no song is selected -->
+    <string name="note_weaver_no_song_selected">No song selected</string>
+    <!-- Placeholder author line in the NoteWeaver workspace when no song is selected -->
+    <string name="note_weaver_select_song_hint">Select a song from the library</string>
+    <!-- Error banner in the NoteWeaver workspace; %s is the song file name -->
+    <string name="note_weaver_load_failed">Cannot load %s</string>
+    <!-- Accessibility label of the NoteWeaver playback mode button in sequential mode -->
+    <string name="note_weaver_mode_sequential">Sequential</string>
+    <!-- Accessibility label of the NoteWeaver playback mode button in shuffle mode -->
+    <string name="note_weaver_mode_shuffle">Shuffle</string>
+    <!-- Accessibility label of the NoteWeaver playback mode button in repeat-one mode -->
+    <string name="note_weaver_mode_repeat_one">Repeat one</string>
+    <!-- Accessibility label of the NoteWeaver playback mode button in song-loop mode -->
+    <string name="note_weaver_mode_song_loop">In-song loop</string>
+    <!-- Accessibility label of the previous song button in the NoteWeaver controls -->
+    <string name="note_weaver_previous">Previous</string>
+    <!-- Accessibility label of the play button in the NoteWeaver controls -->
+    <string name="note_weaver_play">Play</string>
+    <!-- Accessibility label of the pause button in the NoteWeaver controls -->
+    <string name="note_weaver_pause">Pause</string>
+    <!-- Accessibility label of the next song button in the NoteWeaver controls -->
+    <string name="note_weaver_next">Next</string>
+    <!-- Accessibility label of the volume button and title of its popup in the NoteWeaver controls -->
+    <string name="note_weaver_master_volume">Master volume</string>
+    <!-- Fallback title in NoteWeaver when the song has neither a title nor a file name -->
+    <string name="note_weaver_unknown_song">Unknown song</string>
+    <!-- Fallback author line in NoteWeaver when the song has no author -->
+    <string name="note_weaver_unknown_artist">Unknown artist</string>
+    <!-- Fallback value in the NoteWeaver song info for empty fields -->
+    <string name="note_weaver_not_provided">Not provided</string>
+    <!-- Title of the NoteWeaver song info dialog -->
+    <string name="note_weaver_song_info">Song info</string>
+    <!-- Section title in the NoteWeaver song info dialog for song metadata -->
+    <string name="note_weaver_section_metadata">Metadata</string>
+    <!-- Field label in the NoteWeaver song info metadata section -->
+    <string name="note_weaver_original_author">Original author</string>
+    <!-- Field label in the NoteWeaver song info metadata section -->
+    <string name="note_weaver_description">Description</string>
+    <!-- Field label in the NoteWeaver song info metadata section; value is the imported file name -->
+    <string name="note_weaver_imported_from">Imported from</string>
+    <!-- Section title in the NoteWeaver song info dialog for chart specifications -->
+    <string name="note_weaver_section_chart">Chart specs</string>
+    <!-- Field label in the NoteWeaver song info chart section -->
+    <string name="note_weaver_format_version">Format version</string>
+    <!-- Field label in the NoteWeaver song info chart section; number of non-empty ticks -->
+    <string name="note_weaver_valid_ticks">Valid ticks</string>
+    <!-- Field label in the NoteWeaver song info chart section -->
+    <string name="note_weaver_ticks_per_second">Ticks per second</string>
+    <!-- Field label in the NoteWeaver song info chart section; number of layers containing notes -->
+    <string name="note_weaver_note_layers">Layers with notes</string>
+    <!-- Section switch title of the filter effect in the NoteWeaver effects dialog -->
+    <string name="note_weaver_effect_filter">Filter</string>
+    <!-- Section switch title of the echo effect in the NoteWeaver effects dialog -->
+    <string name="note_weaver_effect_echo">Echo</string>
+    <!-- Section switch title of the reverb effect in the NoteWeaver effects dialog -->
+    <string name="note_weaver_effect_reverb">Reverb</string>
+    <!-- Parameter slider in the NoteWeaver filter effect -->
+    <string name="note_weaver_lowpass_cutoff">Low-pass cutoff</string>
+    <!-- Parameter slider in the NoteWeaver filter effect -->
+    <string name="note_weaver_highpass_cutoff">High-pass cutoff</string>
+    <!-- Parameter slider in the NoteWeaver echo effect -->
+    <string name="note_weaver_echo_delay">Delay</string>
+    <!-- Parameter slider in the NoteWeaver echo effect -->
+    <string name="note_weaver_echo_feedback">Feedback</string>
+    <!-- Parameter slider in the NoteWeaver echo and reverb effects; wet signal ratio -->
+    <string name="note_weaver_wet">Wet</string>
+    <!-- Parameter slider in the NoteWeaver reverb effect -->
+    <string name="note_weaver_room_size">Room size</string>
+    <!-- Parameter slider in the NoteWeaver reverb effect -->
+    <string name="note_weaver_damping">Damping</string>
 </resources>
